@@ -186,6 +186,12 @@ python -m unittest test_seating -v
   vështirë për SAT solver-at me rezolucion. Arsyeja janë simetritë: pa thyerje, solver-i duhet ta
   refuzojë veç e veç çdo mënyrë të vendosjes së armiqve në tavolina "të ndryshme" (10! ndërrime).
   **Me thyerjen e simetrisë** tavolinat e para mbushen në një rend kanonik dhe kontradikta del menjëherë.
+  Këtu efekti është veçanërisht i fortë, sepse armiqtë M1..M11 janë pikërisht mysafirët me numrat më
+  të vegjël: thyerja e simetrisë e detyron mysafirin i në një tavolinë ≤ i, prandaj solver-i e gjen
+  kontradiktën me 1 konflikt. Prandaj testuam edhe armiq të rastësishëm (tabela më lart).
+* Koha pa thyerje simetrie varet nga kompjuteri: në një makinë tjetër `unsat_enemies` pa simetri u
+  vërtetua UNSAT pas ≈ 36 s, por me ≈ 2.1 milion konflikte (kundrejt 1 konflikti me simetri). Numri
+  i konflikteve, jo koha, është matësi i pavarur nga kompjuteri.
 * Te armiqtë e rastësishëm, thyerja e simetrisë e kthen TIMEOUT-in në vërtetim UNSAT brenda 10–42 s.
   Te seed 14 solver-i gjen rastësisht një vërtetim të shkurtër edhe pa të (10 konflikte), sepse
   vështirësia e UNSAT varet nga mënyra si klika ndërthuret me kufizimet e tjera.

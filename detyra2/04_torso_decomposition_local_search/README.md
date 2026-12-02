@@ -143,8 +143,10 @@ Pikat e frontit final, si (madhësia e torsos, gjerësia):
 * **Te easy** fitimi është i vogël (+1.3%), sepse min-degree është tashmë shumë i mirë: gjerësia e plotë
   është 20, kurse HV maksimal teorik është 1.0. Megjithatë fronti fiton pika të reja për torso të mesme
   (p.sh. madhësi 567 me gjerësi 15 në vend të 20).
-* **ILS është më i qëndrueshëm se SA.** Te hard dy seed-et e ILS japin 781 455 dhe 774 736, kurse SA jep
-  773 624 dhe 663 501. Te medium SA me seed 1 nuk e përmirësoi objektivin brenda 900 s: kurba është e
+* **Te hard ILS është më i qëndrueshëm se SA:** dy seed-et e ILS japin 781 455 dhe 774 736, kurse SA jep
+  773 624 dhe 663 501. Kjo nuk vlen për çdo instancë: te easy ILS me seed 2 pothuajse nuk e
+  përmirësoi zgjidhjen (652 927 → 652 954), kurse SA po. Me vetëm 2 seed, dallimi mes algoritmeve
+  nuk është statistikisht i sigurt. Te medium SA me seed 1 nuk e përmirësoi objektivin brenda 900 s: kurba është e
   sheshtë. Megjithatë arkivi i tij gjeti pika të dobishme (HV20 = 407 275 > 348 951).
 * **Kurbat e konvergjencës** kanë rrafshina të gjata e pastaj ngjitje të shpejta. Shumica e lëvizjeve
   nuk e ndryshojnë gjerësinë maksimale (peizazh me plateau). Pasi zhvendoset nyja "bottleneck", gjerësia

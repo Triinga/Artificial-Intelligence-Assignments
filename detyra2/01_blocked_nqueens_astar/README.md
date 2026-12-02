@@ -106,8 +106,10 @@ ndryshon vlerat e f, del më e keqja. Prandaj propozojmë një heuristikë që e
   Në të dy rastet dalim në kontradiktë, pra `h*(n) = ∞`. ∎
 
 **Konsistenca.** Një nyje që zgjerohet ka `h4 = N − g` (nyjat me ∞ nuk futen në open). Çdo fëmijë ka
-`h4 ∈ {N − g − 1, ∞}` dhe kosto hapi 1. Pra `h4(n) ≤ 1 + h4(n')`, prandaj h4 është edhe
-**konsistente**.
+`h4 ∈ {N − g − 1, ∞}` dhe kosto hapi 1. Pra `h4(n) ≤ 1 + h4(n')`. Nëse `h4(n) = ∞`, edhe çdo fëmijë
+ka `h4 = ∞`: fëmija ka domene (qeliza të sigurta) më të vogla se prindi, ndërsa propagimi dhe
+matching-u janë monotonë (me më pak qeliza nuk mund të lindë matching që mungonte më parë). Pra
+mosbarazimi vlen për çdo nyje dhe h4 është edhe **konsistente**.
 
 **Dominanca.** `h1 ≤ h2 ≤ h4 ≤ h*`. Nëse h2 = ∞, një rresht s'ka qeliza, prandaj as matching-u nuk
 ekziston dhe h4 = ∞. h4 është pra më e informuara nga heuristikat admissible.

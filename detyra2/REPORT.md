@@ -162,7 +162,9 @@ Plani i uljes dekodohet nga modeli dhe verifikohet në mënyrë të pavarur për
 * Formula është kompakte (≈ 41 000 klauzola) dhe instancat SAT zgjidhen menjëherë.
 * Kontradiktat "lokale" (familja me 11 anëtarë) vërtetohen me unit propagation.
 * Problemi i **pigeonhole** është klasikisht i vështirë për rezolucionin. **Thyerja e simetrisë**
-  është vendimtare: e kthen TIMEOUT-in në UNSAT të vërtetuar.
+  është vendimtare: e kthen TIMEOUT-in në UNSAT të vërtetuar. (Koha varet nga kompjuteri: në një
+  makinë më të shpejtë `unsat_enemies` pa simetri përfundon pas ≈ 36 s, por me ≈ 2.1 milion
+  konflikte, kundrejt 1 konflikti me simetri.)
 
 ---
 
@@ -277,8 +279,9 @@ Grafikët e konvergjencës dhe të fronteve Pareto janë në
 
 * Metaheuristikat e përmirësojnë shumë frontin konstruktiv në grafet e dendura. Te hard, torsoja me
   1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. HV-ja rritet 5.8 herë.
-* **ILS është më i qëndrueshëm se SA**: te hard dy seed-et e tij japin 781 455 dhe 774 736, kurse ato
-  të SA japin 773 624 dhe 663 501. Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë
+* **Te hard ILS është më i qëndrueshëm se SA**: dy seed-et e tij japin 781 455 dhe 774 736, kurse ato
+  të SA japin 773 624 dhe 663 501. Te easy ndodh e kundërta (ILS seed 2: 652 927 → 652 954), prandaj
+  me 2 seed dallimi nuk është statistikisht i sigurt. Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë
   gjerësinë maksimale). Kjo e arsyeton fqinjësinë mbi nyjet kritike dhe lëvizjet anësore.
 * Bashkimi i ekzekutimeve jep front më të mirë se çdo ekzekutim i veçantë. Me më shumë kohë fronti do
   të përmirësohej edhe më, sepse kurbat ende rriten në fund.

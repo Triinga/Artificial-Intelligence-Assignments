@@ -98,7 +98,9 @@ Pranohet edhe JSON: `{"cages": [{"sum": 8, "cells": ["A1"]}, ...], "givens": {"A
 ## 6. Rezultatet
 
 `python run_experiments.py`. Tabela e plotë dhe zgjidhjet janë te [results/results.md](results/results.md).
-*Nyje* = vlera të provuara gjatë kërkimit, *backtrack* = vlera që dështuan.
+*Nyje* = vlera të provuara gjatë kërkimit, *backtrack* = vlera që dështuan. Edhe kolona *BT* nuk
+është krejtësisht naive: pas çdo caktimi kontrollon që shuma e mbetur e kafazit të jetë e arritshme
+me qelizat e mbetura (min ≤ R ≤ max).
 
 | Puzzle | BT | BT + FC | BT + FC + MRV | **BT + FC + MRV + kombinime** | CP-SAT |
 |---|---|---|---|---|---|
