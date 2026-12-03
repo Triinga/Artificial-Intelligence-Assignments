@@ -4,7 +4,7 @@ import itertools
 import random
 import unittest
 
-from torso import (Graph, evaluate, front_from_widths, hypervolume, outdegrees, select_best_subset,
+from torso import (Graph, evaluate, front_from_widths, hypervolume, outdegrees, score, select_best_subset,
                    staircase_hv, suffix_widths)
 
 README_EDGES = [(0, 1), (0, 2), (1, 6), (2, 8), (3, 8), (3, 9), (4, 5), (4, 6), (4, 7)]
@@ -51,6 +51,7 @@ class Tests(unittest.TestCase):
         pts = front_from_widths(w)
         self.assertEqual(pts, [(0, 5), (2, 4), (4, 3), (5, 2), (7, 1), (8, 0)])
         self.assertEqual(hypervolume(pts, 10), staircase_hv(w))
+        self.assertEqual(score(pts, 10), -hypervolume(pts, 10))       # score = −HV (konventa pygmo)
         # nën-bashkësia optimale me DP = maksimumi me forcë brutale
         for k in (1, 2, 3, 4):
             best = max(hypervolume(list(c), 10) for c in itertools.combinations(pts, k))

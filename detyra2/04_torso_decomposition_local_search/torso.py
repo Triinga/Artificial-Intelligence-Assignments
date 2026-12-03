@@ -137,6 +137,12 @@ def hypervolume(points: list[tuple[int, int]], n: int) -> int:
     return hv
 
 
+def score(points: list[tuple[int, int]], n: int) -> int:
+    """Score në konventën e pygmo-s (minimizim): score = −HV. Sa më negativ, aq më mirë.
+    Pika e referencës (n, 501) është zgjedhja jonë, sepse ESA nuk e publikon."""
+    return -hypervolume(points, n)
+
+
 def pareto_filter(points):
     """Pikat jo-dominuese, të renditura sipas t rritës (gjerësia zbret)."""
     best = {}

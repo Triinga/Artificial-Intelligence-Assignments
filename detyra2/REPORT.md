@@ -266,11 +266,14 @@ bazuar në rregullin që gjerësia mbi 500 = 501.
 
 ### 5.4 Eksperimentet (Kaggle, 4 CPU, 12 ekzekutime × 900 s, 2 seed)
 
-| Instanca | Konstruktive më e mirë (HV i norm.) | SA + ILS, fronti final | Më i miri i SA (staircase) | Më i miri i ILS (staircase) |
-|---|---|---|---|---|
-| easy | 0.9605 | **0.9726** | 660 648 | 660 040 |
-| medium | 0.4979 | **0.6385** | 424 996 | 442 927 |
-| hard | 0.1091 | **0.6311** | 773 624 | 781 455 |
+| Instanca | Konstruktive më e mirë (HV i norm.) | SA + ILS, fronti final | **Score = −HV** | Më i miri i SA (staircase) | Më i miri i ILS (staircase) |
+|---|---|---|---|---|---|
+| easy | 0.9604 | **0.9726** | **−661 195** | 660 648 | 660 040 |
+| medium | 0.4979 | **0.6385** | **−447 523** | 424 996 | 442 927 |
+| hard | 0.1017 | **0.6311** | **−767 112** | 773 624 | 781 455 |
+
+Score-i raportohet si −HV (konventa e pygmo-s: minimizim, sa më negativ aq më mirë). Pika e referencës
+(n, 501) është zgjedhja jonë, sepse ESA nuk e publikon; score-in zyrtar e jep vetëm platforma e ESA-s.
 
 Grafikët e konvergjencës dhe të fronteve Pareto janë në
 `04_torso_decomposition_local_search/results/`.
@@ -278,7 +281,7 @@ Grafikët e konvergjencës dhe të fronteve Pareto janë në
 ### 5.5 Përfundime
 
 * Metaheuristikat e përmirësojnë shumë frontin konstruktiv në grafet e dendura. Te hard, torsoja me
-  1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. HV-ja rritet 5.8 herë.
+  1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. HV-ja rritet 6.2 herë.
 * **Te hard ILS është më i qëndrueshëm se SA**: dy seed-et e tij japin 781 455 dhe 774 736, kurse ato
   të SA japin 773 624 dhe 663 501. Te easy ndodh e kundërta (ILS seed 2: 652 927 → 652 954), prandaj
   me 2 seed dallimi nuk është statistikisht i sigurt. Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë

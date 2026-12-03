@@ -22,8 +22,8 @@ import random
 import time
 
 from search import Evaluator, hv_of, iterated_local_search, min_degree_order, min_fill_order, simulated_annealing
-from torso import (CHALLENGE_ID, PROBLEM_IDS, WIDTH_CAP, evaluate, front_from_widths, hypervolume,
-                   load_graph, pareto_filter, select_best_subset)
+from torso import (CHALLENGE_ID, PROBLEM_IDS, WIDTH_CAP, Graph, evaluate, front_from_widths, hypervolume,
+                   load_graph, pareto_filter, score, select_best_subset)
 
 INSTANCES = ["easy", "medium", "hard"]
 ALGOS = {"SA": simulated_annealing, "ILS": iterated_local_search}
@@ -58,7 +58,11 @@ def main():
     ap.add_argument("--data", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
     ap.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--report-only", action="store_true",
+                    help="vetëm rindërto results.md nga results/summary.json (pa kërkim)")
     args = ap.parse_args()
+    if args.report_only:
+        return report_from_summary(args)
     res_dir, sub_dir = os.path.join(args.out, "results"), os.path.join(args.out, "submissions")
     os.makedirs(res_dir, exist_ok=True)
     os.makedirs(sub_dir, exist_ok=True)
@@ -112,12 +116,14 @@ def main():
             assert (size, width) == (g.n - t, wt), "verifikimi dështoi"
             vectors.append(x)
         hv = hypervolume(chosen, g.n)
-        summary[name] = {"n": g.n, "m": g.m, "hv": hv, "hv_normalized": hv / (g.n * WIDTH_CAP),
+        summary[name] = {"n": g.n, "m": g.m, "hv": hv, "score": score(chosen, g.n),
+                         "hv_normalized": hv / (g.n * WIDTH_CAP),
                          "points": [{"torso_size": g.n - t, "torso_width": wt} for t, wt in chosen]}
         with open(os.path.join(sub_dir, f"{name}_{PROBLEM_IDS[name]}.json"), "w") as fh:
             json.dump([{"decisionVector": vectors, "problem": PROBLEM_IDS[name], "challenge": CHALLENGE_ID,
                         "name": f"torso-{name}", "description": "SA + ILS, Detyra 2 AI (UP)"}], fh)
-        print(f"[{name}] fronti final: {len(chosen)} pika, HV = {hv} (normalizuar {hv / (g.n * WIDTH_CAP):.4f})",
+        print(f"[{name}] fronti final: {len(chosen)} pika, score = -HV = {-hv} "
+              f"(HV i normalizuar {hv / (g.n * WIDTH_CAP):.4f})",
               flush=True)
 
     with open(os.path.join(res_dir, "summary.json"), "w") as fh:
@@ -130,11 +136,33 @@ def main():
     print(f"Gjithsej {time.perf_counter() - t_all:.0f} s. Rezultatet në {res_dir}, dorëzimet në {sub_dir}")
 
 
+def report_from_summary(args):
+    """Rindërton results.md nga summary.json, pa e përsëritur kërkimin (p.sh. pas ndryshimit të raportimit)."""
+    res_dir = os.path.join(args.out, "results")
+    with open(os.path.join(res_dir, "summary.json"), encoding="utf-8") as fh:
+        data = json.load(fh)
+    summary = data["instances"]
+    graphs = {}
+    for name, s in summary.items():
+        g = graphs[name] = Graph(0, [], name)
+        g.n, g.m = s["n"], s["m"]
+        chosen = [(s["n"] - p["torso_size"], p["torso_width"]) for p in s["points"]]
+        s["score"] = score(chosen, s["n"])
+    args.seconds, args.seeds = data["seconds_per_run"], data["seeds"]
+    with open(os.path.join(res_dir, "summary.json"), "w", encoding="utf-8") as fh:
+        json.dump(data, fh)
+    write_report(res_dir, args, graphs, data["constructive"], data["runs"], summary)
+    for name, s in summary.items():
+        print(f"[{name}] score = -HV = {s['score']} (HV i normalizuar {s['hv_normalized']:.4f})")
+
+
 def write_report(res_dir, args, graphs, cons_rows, runs, summary):
     md = ["# Rezultatet – Torso Decompositions (ESA SpOC-3)", "",
           f"{args.seconds:.0f} s për ekzekutim, {args.seeds} seed për algoritëm. Hypervolume: minimizim i (t, gjerësia), "
           f"pika e referencës (n, 501). *Staircase HV* = HV i frontit të plotë të një permutacioni (funksioni "
-          f"objektiv); *HV20* = HV i 20 pikave më të mira (sa lejon dorëzimi).", "",
+          f"objektiv); *HV20* = HV i 20 pikave më të mira (sa lejon dorëzimi). **Score = −HV** (konventa e "
+          f"pygmo-s: minimizim, sa më negativ aq më mirë). Pika e referencës është zgjedhja jonë, sepse ESA "
+          f"nuk e publikon, prandaj score-i nuk krahasohet drejtpërdrejt me renditjen zyrtare.", "",
           "## Instancat dhe zgjidhjet konstruktive", "",
           "| instanca | n | m | metoda | koha (s) | gjerësia (t=0) | staircase HV | HV20 |", "|---|---|---|---|---|---|---|---|"]
     for c in cons_rows:
@@ -148,10 +176,11 @@ def write_report(res_dir, args, graphs, cons_rows, runs, summary):
         md.append(f"| {r['instance']} | {r['algo']} | {r['seed']} | {r['evals']} | {r['history'][0][2]} → {r['best_hv']} | "
                   f"{r['hv20']} | {r['n_points']} |")
     md += ["", "## Fronti final (bashkimi i të gjitha ekzekutimeve, 20 pikat me HV maksimal)", "",
-           "| instanca | HV | HV i normalizuar | pikat (madhësia, gjerësia) |", "|---|---|---|---|"]
+           "| instanca | **score (−HV)** | HV | HV i normalizuar | pikat (madhësia, gjerësia) |",
+           "|---|---|---|---|---|"]
     for name, s in summary.items():
         pts = ", ".join(f"({p['torso_size']}, {p['torso_width']})" for p in s["points"])
-        md.append(f"| {name} | {s['hv']} | {s['hv_normalized']:.4f} | {pts} |")
+        md.append(f"| {name} | **{s['score']}** | {s['hv']} | {s['hv_normalized']:.4f} | {pts} |")
     md += ["", "![Konvergjenca](convergence.png)", "", "![Frontet Pareto](pareto_fronts.png)", ""]
     with open(os.path.join(res_dir, "results.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(md))

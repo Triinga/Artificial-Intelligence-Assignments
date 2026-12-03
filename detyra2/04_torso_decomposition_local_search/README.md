@@ -51,6 +51,11 @@ grafin hard. Lëvizjet swap/insert i përditësojnë bitset-et në mënyrë **in
 specifikon pikën e referencës. Zgjedhja jonë bazohet në rregullin që gjerësia mbi 500 = 501 dhe në
 t ≤ n − 1. Raportojmë edhe HV-në e normalizuar, HV / (n · 501).
 
+**Score.** pygmo (biblioteka e ESA-s) minimizon, prandaj score-i raportohet si **score = −HV**: sa
+më negativ, aq më mirë (funksioni `torso.score`). Meqë pika e referencës është zgjedhja jonë, score-i
+shërben për të krahasuar algoritmet tona me njëri-tjetrin. Score-in zyrtar e jep vetëm platforma e ESA-s,
+pas dorëzimit të skedarëve `submissions/*.json`.
+
 ## 3. Algoritmet
 
 ### 3.1 Zgjidhjet fillestare (konstruktive)
@@ -108,13 +113,15 @@ Ekzekutuar në **Kaggle** (4 CPU, Python 3.13): **900 s për ekzekutim**, **2 se
 12 ekzekutime paralelisht, 46 min gjithsej. Testet kaluan edhe në Kaggle. Tabelat e plota janë te
 [results/results.md](results/results.md) dhe të dhënat e papërpunuara te `results/summary.json`.
 
-**Fronti final** (≤ 20 pika, HV i normalizuar = HV / (n · 501)):
+**Fronti final** (≤ 20 pika). Score = −HV (sa më negativ, aq më mirë); HV i normalizuar = HV / (n · 501):
 
-| Instanca | Konstruktive më e mirë | **SA + ILS (fronti final)** | Përmirësimi |
-|---|---|---|---|
-| easy | 0.9605 (min-degree) | **0.9726** | +1.3% |
-| medium | 0.4979 (min-fill) | **0.6385** | +28% |
-| hard | 0.1091 (min-degree) | **0.6311** | ×5.8 |
+| Instanca | Score i konstruktives më të mirë | **Score SA + ILS (fronti final)** | HV i norm.: konstruktive → final | Përmirësimi |
+|---|---|---|---|---|
+| easy | −652 926 (min-degree) | **−661 195** | 0.9604 → **0.9726** | +1.3% |
+| medium | −348 951 (min-fill) | **−447 523** | 0.4979 → **0.6385** | +28% |
+| hard | −123 602 (min-degree) | **−767 112** | 0.1017 → **0.6311** | ×6.2 |
+
+Kufiri teorik i score-it është −n · 501: −679 857 (easy), −700 899 (medium) dhe −1 215 426 (hard).
 
 **Për çdo ekzekutim** (staircase HV = funksioni objektiv; HV20 = HV i 20 pikave më të mira të atij ekzekutimi):
 
@@ -139,7 +146,7 @@ Pikat e frontit final, si (madhësia e torsos, gjerësia):
 **Analiza:**
 * **Metaheuristikat e përmirësojnë shumë frontin konstruktiv**, sidomos në grafet e dendura. Te hard,
   min-degree jep gjerësi ≈ 500 për çdo torso me mbi 500 nyje. Pas kërkimit, një torso me 1 554 nyje ka
-  gjerësi 173, dhe ajo me 2 377 nyje ka gjerësi 450. HV-ja rritet 5.8 herë.
+  gjerësi 173, dhe ajo me 2 377 nyje ka gjerësi 450. HV-ja rritet 6.2 herë.
 * **Te easy** fitimi është i vogël (+1.3%), sepse min-degree është tashmë shumë i mirë: gjerësia e plotë
   është 20, kurse HV maksimal teorik është 1.0. Megjithatë fronti fiton pika të reja për torso të mesme
   (p.sh. madhësi 567 me gjerësi 15 në vend të 20).
@@ -174,6 +181,7 @@ Pas shkarkimit nga Kaggle u **rivlerësuan lokalisht** dhe japin saktësisht të
 ```bash
 pip install -r ../requirements.txt
 python -m unittest test_torso -v              # validimi i vlerësimit
+python run.py --report-only                   # rindërton results.md (me score = −HV) nga summary.json
 python run.py --seconds 30                    # provë e shkurtër (të gjitha instancat, paralel)
 python run.py --seconds 900 --seeds 2         # si në Kaggle
 ```
