@@ -59,9 +59,7 @@ dhe −5 885 476 (hard). `torso.py` e ndjek këtë formulë saktësisht (funksio
 `python official_score.py` llogarit score-in zyrtar të skedarëve të dorëzimit. Raportojmë edhe HV / n².
 
 > Në versionin e parë HV llogaritej me pikë reference (n, 501), sepse README-ja në GitHub nuk e jep
-> pikën e referencës. Pasi gjetëm kodin zyrtar, kaluam te (n, n). Tabelat e ekzekutimeve në Kaggle
-> (§4) janë ende me (n, 501); dallimi është konstant për çdo instancë, pra krahasimi mes algoritmeve
-> nuk ndryshon.
+> pikën e referencës. Pasi gjetëm kodin zyrtar, kaluam te (n, n) dhe e ekzekutuam kërkimin përsëri.
 
 ## 3. Algoritmet
 
@@ -138,44 +136,39 @@ e dorëzimit.
 
 ## 4. Rezultatet
 
-> Rezultatet më poshtë janë nga ekzekutimi i parë në Kaggle (vetëm SA dhe ILS, 900 s). Ekzekutimi i ri
-> me të katër algoritmet (HC, SA, ILS, GA, 600 s, score zyrtar) do ta zëvendësojë këtë seksion.
+Ekzekutuar në **Kaggle** (4 CPU): **4 algoritme × 3 instanca × 2 seed = 24 ekzekutime**, **600 s** secili,
+4 paralelisht, rreth 61 min gjithsej. Kodi në Kaggle është identik me atë në repository, dhe testet
+kaluan edhe atje. Të gjithë algoritmet nisin nga e njëjta zgjidhje konstruktive dhe kanë të njëjtën
+kohë. Tabelat e plota janë te [results/results.md](results/results.md), kurse të dhënat e papërpunuara
+te `results/summary.json`.
 
-Ekzekutuar në **Kaggle** (4 CPU, Python 3.13): **900 s për ekzekutim**, **2 seed** për çdo algoritëm,
-12 ekzekutime paralelisht, 46 min gjithsej. Testet kaluan edhe në Kaggle. Tabelat e plota janë te
-[results/results.md](results/results.md) dhe të dhënat e papërpunuara te `results/summary.json`.
+**Fronti final** (bashkimi i të gjitha ekzekutimeve, 20 pikat me HV maksimal), me **score-in zyrtar**
+= −HV me pikë reference (n, n), sa më negativ aq më mirë:
 
-**Fronti final** (≤ 20 pika), me **score-in zyrtar** = −HV me pikë reference (n, n):
-
-| Instanca | Konstruktive më e mirë | **SA + ILS (fronti final)** | Kufiri teorik (−n²) | HV / n²: konstruktive → final |
+| Instanca | Konstruktive më e mirë | **Fronti final** | Kufiri teorik (−n²) | HV / n²: konstruktive → final |
 |---|---|---|---|---|
-| easy (small-graph) | −1 814 518 (min-degree) | **−1 822 787** | −1 841 449 | 0.9854 → **0.9899** |
-| medium (medium-graph) | −1 605 253 (min-fill) | **−1 703 825** | −1 957 201 | 0.8202 → **0.8705** |
-| hard (large-graph) | −4 793 652 (min-degree) | **−5 435 470** | −5 885 476 | 0.8145 → **0.9235** |
+| easy (small-graph) | −1 814 518 (min-degree) | **−1 821 865** | −1 841 449 | 0.9854 → **0.9894** |
+| medium (medium-graph) | −1 605 253 (min-fill) | **−1 694 248** | −1 957 201 | 0.8202 → **0.8656** |
+| hard (large-graph) | −4 793 652 (min-degree) | **−5 408 877** | −5 885 476 | 0.8145 → **0.9190** |
 
 Për krahasim, **top score-i në renditjen zyrtare për small-graph është −1 829 919**. Rezultati ynë
-(−1 822 787) është 99.6% e tij.
+(−1 821 865) është 99.6% e tij.
 
-Pas gjetjes së kodit zyrtar, 20 pikat u **rizgjodhën** nga të gjitha pragjet t të permutacioneve të
-dorëzuara (`python official_score.py --reselect`). Te hard kjo e përmirësoi score-in nga −5 341 022 në
-−5 435 470: një vektor kishte grad > 500 para pragut (pra gjerësi 501 sipas kodit zyrtar), dhe u shtua
-pika me t = 0 (torso = grafi i tërë, gjerësi 499), e cila me pikë reference (n, n) ka vlerë të madhe.
+**Krahasimi i algoritmeve:** HV20 = score-i (pa shenjën minus) i 20 pikave më të mira të çdo
+ekzekutimi; numrat janë seed 1 / seed 2. Më i miri për çdo instancë është me të theksuar.
 
-**Për çdo ekzekutim** (staircase HV = funksioni objektiv; HV20 = HV i 20 pikave më të mira të atij ekzekutimi):
-
-| Instanca | Algoritmi | Seed 1: staircase HV / HV20 | Seed 2: staircase HV / HV20 | Vlerësime / ekzekutim |
+| Algoritmi | easy | medium | hard | Vlerësime / ekzekutim (easy / medium / hard) |
 |---|---|---|---|---|
-| easy | SA | 660 648 / 660 982 | 659 432 / 659 435 | ≈ 244 000 |
-| easy | ILS | 660 040 / 660 404 | 652 954 / 654 938 | ≈ 241 000 |
-| medium | SA | 350 758 / 407 275 | 424 996 / 440 713 | ≈ 216 000 |
-| medium | ILS | 423 083 / 423 413 | **442 927** / 439 055 | ≈ 218 000 |
-| hard | SA | 773 624 / 755 989 | 663 501 / 648 590 | ≈ 97 000 |
-| hard | ILS | **781 455** / 763 201 | 774 736 / 758 439 | ≈ 97 000 |
+| Konstruktive (fillimi) | 1 814 518 | 1 605 253 | 4 793 652 | – |
+| Hill Climbing | 1 814 595 / 1 814 598 | 1 628 394 / 1 624 805 | **5 405 520** / 5 401 295 | ≈ 186 000 / 164 000 / 72 000 |
+| Simulated Annealing | 1 821 184 / 1 821 188 | 1 687 765 / 1 686 433 | 4 793 765 / 4 800 220 | ≈ 187 000 / 163 000 / 81 000 |
+| Iterated Local Search | **1 821 433** / 1 816 530 | 1 676 055 / **1 689 103** | 5 403 558 / 5 401 118 | ≈ 185 000 / 165 000 / 72 000 |
+| Algoritëm evolutiv (GA) | 1 814 557 / 1 814 547 | 1 609 555 / 1 608 758 | 4 909 623 / 4 871 932 | ≈ 91 000 / 38 000 / 3 000 |
 
 Pikat e frontit final, si (madhësia e torsos, gjerësia):
-* **easy:** (1357, 20), (972, 19), (898, 18), (784, 17), (782, 16), (567, 15), … , (160, 2), (84, 1)
-* **medium:** (1399, 270), (995, 260), (866, 250), … , (111, 26), (70, 15)
-* **hard:** (2426, 499), (2376, 449), (2326, 399), … , (195, 52), (99, 27)
+* **easy:** (1357, 20), (879, 19), (815, 18), … , (130, 2), (80, 1)
+* **medium:** (1399, 270), (976, 260), (873, 253), … , (124, 32), (60, 16)
+* **hard:** (2426, 499), (2376, 449), (2326, 399), … , (1540, 187), (1411, 173), … , (192, 63), (91, 28)
 
 ![Konvergjenca](results/convergence.png)
 
@@ -183,30 +176,38 @@ Pikat e frontit final, si (madhësia e torsos, gjerësia):
 
 **Analiza:**
 * **Metaheuristikat e përmirësojnë shumë frontin konstruktiv**, sidomos në grafet e dendura. Te hard,
-  min-degree jep gjerësi ≈ 500 për çdo torso me mbi 500 nyje. Pas kërkimit, një torso me 1 554 nyje ka
-  gjerësi 173, dhe ajo me 2 376 nyje ka gjerësi 449. Score-i zyrtar përmirësohet nga −4 793 652 në
-  −5 435 470 (+13%).
-* **Te easy** fitimi është i vogël (+0.5%), sepse min-degree është tashmë shumë i mirë: gjerësia e plotë
-  është 20, dhe HV / n² është 0.985 që në fillim. Megjithatë fronti fiton pika të reja për torso të mesme
-  (p.sh. madhësi 567 me gjerësi 15 në vend të 20).
-* **Te hard ILS është më i qëndrueshëm se SA:** dy seed-et e ILS japin 781 455 dhe 774 736, kurse SA jep
-  773 624 dhe 663 501. Kjo nuk vlen për çdo instancë: te easy ILS me seed 2 pothuajse nuk e
-  përmirësoi zgjidhjen (652 927 → 652 954), kurse SA po. Me vetëm 2 seed, dallimi mes algoritmeve
-  nuk është statistikisht i sigurt. Te medium SA me seed 1 nuk e përmirësoi objektivin brenda 900 s: kurba është e
-  sheshtë. Megjithatë arkivi i tij gjeti pika të dobishme (HV20 = 407 275 > 348 951).
+  min-degree jep gjerësi ≈ 500 për çdo torso të madhe. Pas kërkimit, torsoja me 1 540 nyje ka gjerësi
+  187 dhe ajo me 2 376 nyje ka gjerësi 449. Score-i zyrtar përmirësohet nga −4 793 652 në −5 408 877
+  (+13%). Te medium përmirësimi është +5.5%, kurse te easy vetëm +0.4%, sepse min-degree jep tashmë
+  HV / n² = 0.985.
+* **Nuk ka një algoritëm më të mirë për çdo instancë.** Te easy dhe medium fitojnë **SA dhe ILS**:
+  pranimi i përkeqësimeve (SA) ose perturbimi (ILS) i nxjerr nga optimumi lokal ku ngec hill climbing
+  (te medium HC arrin vetëm 1.63 milion, SA dhe ILS ≈ 1.69 milion). Te hard fitojnë **HC dhe ILS**.
+* **SA dështon te hard.** Temperatura fillestare kalibrohet nga mesatarja e përkeqësimeve të rastit.
+  Te grafi hard ato janë shumë të mëdha, prandaj ka shumë gjasa që T₀ të dalë shumë e lartë: SA pranon
+  pothuajse çdo përkeqësim dhe nuk përmirësohet (4.80 milion, sa konstruktivja). HC dhe ILS, që nuk pranojnë përkeqësime, arrijnë 5.40
+  milion. Pra rezultati i SA-së varet shumë nga kalibrimi i temperaturës.
+* **Hill climbing** është i mjaftueshëm kur peizazhi ka shumë rrafshina që kalohen me lëvizje anësore
+  (hard). Ngec kur duhen lëvizje përkeqësuese për të dalë nga optimumi lokal (medium, easy).
+* **Algoritmi evolutiv (GA) është më i dobëti.** Arsyeja kryesore është kostoja: çdo fëmijë është
+  renditje e re, prandaj vlerësuesi ndërtohet nga fillimi (≈ 85 ms për hard). Lëvizjet e kërkimit lokal
+  përditësohen në mënyrë inkrementale (≈ 3 ms). Kështu GA bën vetëm ≈ 3 000 vlerësime te hard, kundrejt
+  ≈ 72 000 të ILS-së. Përveç kësaj, kryqëzimi OX e prish strukturën lokale të renditjes së eliminimit,
+  e cila është e rëndësishme për gjerësinë. Megjithatë GA e përmirëson konstruktiven (te hard
+  4.79 → 4.91 milion).
 * **Kurbat e konvergjencës** kanë rrafshina të gjata e pastaj ngjitje të shpejta. Shumica e lëvizjeve
-  nuk e ndryshojnë gjerësinë maksimale (peizazh me plateau). Pasi zhvendoset nyja "bottleneck", gjerësia
-  bie për shumë prage njëherësh. Kjo e arsyeton zgjedhjen e lëvizjeve mbi **nyjet kritike** dhe
-  pranimin e lëvizjeve anësore te ILS.
-* Te easy dhe hard kurbat ende rriten në fund të 900 s, prandaj me më shumë kohë fronti do të
-  përmirësohej edhe më.
-* **Bashkimi i ekzekutimeve ndihmon:** te hard fronti final është më i mirë se çdo ekzekutim i veçantë
-  (në metrikën e Kaggle-it: HV 767 112 kundrejt max 763 201), sepse ekzekutimet e ndryshme gjejnë pika të mira në rajone të
+  nuk e ndryshojnë gjerësinë maksimale. Pasi zhvendoset nyja "bottleneck", gjerësia bie për shumë prage
+  njëherësh. Kjo e arsyeton zgjedhjen e lëvizjeve mbi **nyjet kritike** dhe lëvizjet anësore.
+* **Bashkimi i ekzekutimeve ndihmon:** fronti final është më i mirë se çdo ekzekutim i veçantë (hard:
+  5 408 877 kundrejt max 5 405 520), sepse ekzekutime të ndryshme gjejnë pika të mira në rajone të
   ndryshme të frontit.
+* Me vetëm 2 seed për algoritëm, dallimet e vogla (p.sh. SA kundrejt ILS te easy) nuk janë
+  statistikisht të sigurta. Dallimet e mëdha (SA te hard, GA kudo) janë të qëndrueshme në të dy seed-et.
 
 **Skedarët e dorëzimit** (`submissions/*.json`) janë në formatin zyrtar të ESA-s: 20 vektorë për
 instancë, secili me n + 1 numra të plotë, me `problem` = `small-graph` / `medium-graph` / `large-graph`.
-Pas shkarkimit nga Kaggle u **rivlerësuan lokalisht** dhe japin saktësisht të njëjtin HV.
+Pas shkarkimit nga Kaggle u **rivlerësuan lokalisht** me `python official_score.py`, dhe japin saktësisht
+të njëjtin score.
 
 ## 5. Ekzekutimi
 

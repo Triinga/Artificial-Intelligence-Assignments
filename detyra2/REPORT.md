@@ -15,7 +15,7 @@ Detyra përbëhet nga katër probleme, secili me një teknikë tjetër të Intel
 | 1 | Blocked N-Queens | Kërkim i informuar – A* me heuristika |
 | 2 | Ulja e 100 mysafirëve në 10 tavolina | Satisfiability (SAT) |
 | 3 | Killer Sudoku | Constraint Programming (CSP) |
-| 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika (SA, ILS) – ekzekutuar në Kaggle sipas rekomandimit të profesorit |
+| 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika (HC, SA, ILS, GA) – ekzekutuar në Kaggle sipas rekomandimit të profesorit |
 
 Të gjitha zgjidhjet janë në Python 3 dhe mund të riprodhohen me një
 komandë për problem. Kodi, instancat, testet dhe tabelat e plota janë në folderët përkatës.
@@ -254,46 +254,59 @@ pikën e referencës; pas gjetjes së kodit zyrtar kaluam te (n, n).
 ### 5.3 Algoritmet
 
 * **Konstruktive:** min-degree, min-fill (renditje eliminimi për treewidth).
-* **Objektivi:** HV(π) = Σ_t (501 − w_π(t)), pra HV i frontit të plotë të permutacionit. Pikat
-  jo-dominuese ruhen në arkiv.
+* **Objektivi:** HV(π) = Σ_t (n − w_π(t)), pra HV i frontit të plotë të permutacionit me pikë
+  reference (n, n). Pikat jo-dominuese ruhen në arkiv.
 * **Lëvizjet:**
   * swap/insert brenda një dritareje |i − j| ≤ 30 (50%);
   * zhvendosje e nyjeve kritike, ato që e përcaktojnë gjerësinë (30%);
   * lëvizje krejt të rastit (20%).
-* **Simulated Annealing:** T₀ kalibrohet si mesatarja e |Δ| të përkeqësimeve; ftohje gjeometrike sipas
-  kohës.
-* **Iterated Local Search:** hill climbing me lëvizje anësore, perturbim me 8 lëvizje, pranim nëse
+* **Hill Climbing (HC):** pranohet lëvizja nëse zgjidhja nuk përkeqësohet (lejohen lëvizje anësore),
+  përndryshe zhbëhet.
+* **Simulated Annealing (SA):** T₀ kalibrohet si mesatarja e |Δ| të përkeqësimeve; ftohje gjeometrike
+  sipas kohës.
+* **Iterated Local Search (ILS):** hill climbing me lëvizje anësore, perturbim me 8 lëvizje, pranim nëse
   zgjidhja s'është më e keqe se më e mira.
+* **Algoritëm Gjenetik (GA):** popullatë 20 permutacionesh, seleksion me turne (3), Order Crossover
+  (OX), mutacion me 1–3 lëvizje (p = 0.9), elitizëm 2.
 * **Fronti final:** bashkimi i arkivave dhe zgjedhja optimale e ≤ 20 pikave me programim dinamik.
   Çdo vektor rivlerësohet para dorëzimit.
 
-### 5.4 Eksperimentet (Kaggle, 4 CPU, 12 ekzekutime × 900 s, 2 seed)
+### 5.4 Eksperimentet (Kaggle, 4 CPU, 24 ekzekutime × 600 s, 2 seed)
 
-| Instanca | Konstruktive më e mirë (score zyrtar) | **SA + ILS, fronti final (score zyrtar)** | Kufiri teorik (−n²) | Më i miri i SA (staircase*) | Më i miri i ILS (staircase*) |
-|---|---|---|---|---|---|
-| easy | −1 814 518 | **−1 822 787** | −1 841 449 | 660 648 | 660 040 |
-| medium | −1 605 253 | **−1 703 825** | −1 957 201 | 424 996 | 442 927 |
-| hard | −4 793 652 | **−5 435 470** | −5 885 476 | 773 624 | 781 455 |
+| Instanca | Konstruktive më e mirë (score zyrtar) | **Fronti final (score zyrtar)** | Kufiri teorik (−n²) | HV/n² |
+|---|---|---|---|---|
+| easy | −1 814 518 | **−1 821 865** | −1 841 449 | 0.9894 |
+| medium | −1 605 253 | **−1 694 248** | −1 957 201 | 0.8656 |
+| hard | −4 793 652 | **−5 408 877** | −5 885 476 | 0.9190 |
 
 Score zyrtar = −HV me pikë reference (n, n), sa më negativ aq më mirë. Top score-i në renditjen
 zyrtare për small-graph është −1 829 919; rezultati ynë është 99.6% e tij.
-\* Kolonat staircase janë nga ekzekutimi në Kaggle, me pikë reference (n, 501); dallimi nga (n, n)
-është konstant për çdo instancë, pra krahasimi SA kundrejt ILS nuk ndryshon.
+
+HV i frontit me 20 pika për secilin algoritëm (seed 1 / seed 2):
+
+| Instanca | HC | SA | ILS | GA |
+|---|---|---|---|---|
+| easy | 1 814 595 / 1 814 598 | 1 821 184 / 1 821 188 | **1 821 433** / 1 816 530 | 1 814 557 / 1 814 547 |
+| medium | 1 628 394 / 1 624 805 | 1 687 765 / 1 686 433 | 1 676 055 / **1 689 103** | 1 609 555 / 1 608 758 |
+| hard | **5 405 520** / 5 401 295 | 4 793 765 / 4 800 220 | 5 403 558 / 5 401 118 | 4 909 623 / 4 871 932 |
 
 Grafikët e konvergjencës dhe të fronteve Pareto janë në
 `04_torso_decomposition_local_search/results/`.
 
 ### 5.5 Përfundime
 
-* Metaheuristikat e përmirësojnë shumë frontin konstruktiv në grafet e dendura. Te hard, torsoja me
-  1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. Score-i zyrtar përmirësohet nga
-  −4 793 652 në −5 435 470 (+13%).
-* **Te hard ILS është më i qëndrueshëm se SA**: dy seed-et e tij japin 781 455 dhe 774 736, kurse ato
-  të SA japin 773 624 dhe 663 501. Te easy ndodh e kundërta (ILS seed 2: 652 927 → 652 954), prandaj
-  me 2 seed dallimi nuk është statistikisht i sigurt. Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë
-  gjerësinë maksimale). Kjo e arsyeton fqinjësinë mbi nyjet kritike dhe lëvizjet anësore.
-* Bashkimi i ekzekutimeve jep front më të mirë se çdo ekzekutim i veçantë. Me më shumë kohë fronti do
-  të përmirësohej edhe më, sepse kurbat ende rriten në fund.
+* Metaheuristikat e përmirësojnë shumë frontin konstruktiv në grafet e dendura. Te hard score-i zyrtar
+  përmirësohet nga −4 793 652 në −5 408 877 (+13%).
+* **Kërkimi lokal (HC, ILS) është më i miri te hard**, ndërsa **SA dhe ILS te easy/medium**. Te hard
+  dallimet në HV janë shumë të mëdha, prandaj T₀ e kalibruar del shumë e lartë: SA pranon pothuajse
+  çdo përkeqësim dhe mbetet te vlera e zgjidhjes konstruktive.
+* **GA është më i dobëti.** Çdo pasardhës kërkon vlerësim të plotë (≈ 85 ms te hard, kundrejt ≈ 3 ms
+  për përditësimin inkremental pas një lëvizjeje), pra bën shumë më pak vlerësime në të njëjtën kohë.
+  Përveç kësaj, OX e prish lokalitetin e renditjes, që është i rëndësishëm për gjerësinë.
+* Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë gjerësinë maksimale). Kjo e
+  arsyeton fqinjësinë mbi nyjet kritike dhe pranimin e lëvizjeve anësore.
+* Bashkimi i ekzekutimeve jep front më të mirë se çdo ekzekutim i veçantë (hard: 5 408 877 kundrejt
+  5 405 520). Me 2 seed dallimet e vogla nuk janë statistikisht të sigurta.
 
 ---
 

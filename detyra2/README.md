@@ -8,7 +8,7 @@ Kërkesat zyrtare: [Detyra2.md](https://github.com/adrianymeri/Artificial-Intell
 | 1 | Blocked N-Queens | A* + 3 heuristika + heuristikë admissible e propozuar | [01_blocked_nqueens_astar](01_blocked_nqueens_astar/README.md) |
 | 2 | Ulja e 100 mysafirëve | Formulë SAT (PySAT / CaDiCaL) | [02_sat_wedding_seating](02_sat_wedding_seating/README.md) |
 | 3 | Killer Sudoku | Constraint Programming: solver CSP nga zero + OR-Tools CP-SAT | [03_killer_sudoku_csp](03_killer_sudoku_csp/README.md) |
-| 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika: Simulated Annealing + Iterated Local Search (ekzekutuar në Kaggle) | [04_torso_decomposition_local_search](04_torso_decomposition_local_search/README.md) |
+| 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika: Hill Climbing, Simulated Annealing, Iterated Local Search, Algoritëm Gjenetik (ekzekutuar në Kaggle) | [04_torso_decomposition_local_search](04_torso_decomposition_local_search/README.md) |
 
 ## Përmbledhje e rezultateve
 
@@ -41,11 +41,11 @@ Raporti i plotë: [REPORT.md](REPORT.md).
 **4. Torso Decompositions (ESA SpOC-3).**
 * Vlerësimi është implementuar sipas README-s zyrtare dhe validuar me shembullin zyrtar (madhësi 4,
   gjerësi 2). Përdoren bitset-e, me rreth 2–4 ms për vlerësim.
-* Zgjidhjet fillestare: min-degree dhe min-fill. Metaheuristikat: **SA** dhe **ILS** me lëvizje
-  swap/insert lokale dhe mbi nyjet kritike.
-* Ekzekutimi u bë në **Kaggle**: 12 × 900 s.
-* Hypervolume i normalizuar i frontit me 20 pika: easy 0.961 → **0.973**, medium 0.498 → **0.639**,
-  hard 0.109 → **0.631**.
+* Zgjidhjet fillestare: min-degree dhe min-fill. Metaheuristikat: **Hill Climbing**, **SA**, **ILS**
+  dhe **Algoritëm Gjenetik (GA)** me lëvizje swap/insert lokale dhe mbi nyjet kritike.
+* Ekzekutimi u bë në **Kaggle**: 4 algoritme × 3 instanca × 2 seed, 600 s secili.
+* Score zyrtar (−HV me pikë reference (n, n)): easy **−1 821 865**, medium **−1 694 248**,
+  hard **−5 408 877** (HV/n²: 0.989, 0.866, 0.919).
 * Skedarët e dorëzimit janë në formatin zyrtar të ESA-s.
 
 ## Instalimi dhe ekzekutimi
