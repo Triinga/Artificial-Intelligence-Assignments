@@ -154,16 +154,16 @@ te `results/summary.json`.
 Për krahasim, **top score-i në renditjen zyrtare për small-graph është −1 829 919**. Rezultati ynë
 (−1 821 865) është 99.6% e tij.
 
-**Krahasimi i algoritmeve:** HV20 = score-i (pa shenjën minus) i 20 pikave më të mira të çdo
-ekzekutimi; numrat janë seed 1 / seed 2. Më i miri për çdo instancë është me të theksuar.
+**Krahasimi i algoritmeve:** score zyrtar (−HV) i 20 pikave më të mira të çdo ekzekutimi, sa më
+negativ aq më mirë; numrat janë seed 1 / seed 2. Më i miri për çdo instancë është me të theksuar.
 
 | Algoritmi | easy | medium | hard | Vlerësime / ekzekutim (easy / medium / hard) |
 |---|---|---|---|---|
-| Konstruktive (fillimi) | 1 814 518 | 1 605 253 | 4 793 652 | – |
-| Hill Climbing | 1 814 595 / 1 814 598 | 1 628 394 / 1 624 805 | **5 405 520** / 5 401 295 | ≈ 186 000 / 164 000 / 72 000 |
-| Simulated Annealing | 1 821 184 / 1 821 188 | 1 687 765 / 1 686 433 | 4 793 765 / 4 800 220 | ≈ 187 000 / 163 000 / 81 000 |
-| Iterated Local Search | **1 821 433** / 1 816 530 | 1 676 055 / **1 689 103** | 5 403 558 / 5 401 118 | ≈ 185 000 / 165 000 / 72 000 |
-| Algoritëm evolutiv (GA) | 1 814 557 / 1 814 547 | 1 609 555 / 1 608 758 | 4 909 623 / 4 871 932 | ≈ 91 000 / 38 000 / 3 000 |
+| Konstruktive (fillimi) | −1 814 518 | −1 605 253 | −4 793 652 | – |
+| Hill Climbing | −1 814 595 / −1 814 598 | −1 628 394 / −1 624 805 | **−5 405 520** / −5 401 295 | ≈ 186 000 / 164 000 / 72 000 |
+| Simulated Annealing | −1 821 184 / −1 821 188 | −1 687 765 / −1 686 433 | −4 793 765 / −4 800 220 | ≈ 187 000 / 163 000 / 81 000 |
+| Iterated Local Search | **−1 821 433** / −1 816 530 | −1 676 055 / **−1 689 103** | −5 403 558 / −5 401 118 | ≈ 185 000 / 165 000 / 72 000 |
+| Algoritëm evolutiv (GA) | −1 814 557 / −1 814 547 | −1 609 555 / −1 608 758 | −4 909 623 / −4 871 932 | ≈ 91 000 / 38 000 / 3 000 |
 
 Pikat e frontit final, si (madhësia e torsos, gjerësia):
 * **easy:** (1357, 20), (879, 19), (815, 18), … , (130, 2), (80, 1)

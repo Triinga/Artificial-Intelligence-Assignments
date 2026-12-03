@@ -164,19 +164,20 @@ def write_report(res_dir, args, graphs, cons_rows, runs, summary):
           f"{args.seconds:.0f} s për ekzekutim, {args.seeds} seed për algoritëm. **Score = −HV** si te kodi zyrtar "
           f"i ESA-s (`combine_scores`): minimizim i (gjerësia, t), pika e referencës **(n, n)**, sa më negativ aq më "
           f"mirë. *Staircase HV* = HV i frontit të plotë të një permutacioni (funksioni objektiv); *HV20* = HV i "
-          f"20 pikave më të mira (sa lejon dorëzimi).", "",
+          f"20 pikave më të mira (sa lejon dorëzimi). HV është gjithmonë pozitiv (sipërfaqe); score-i që raporton platforma është −HV.", "",
           "## Instancat dhe zgjidhjet konstruktive", "",
-          "| instanca | n | m | metoda | koha (s) | gjerësia (t=0) | staircase HV | HV20 |", "|---|---|---|---|---|---|---|---|"]
+          "| instanca | n | m | metoda | koha (s) | gjerësia (t=0) | staircase HV | HV20 | **score (−HV20)** |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for c in cons_rows:
         g = graphs[c["instance"]]
         md.append(f"| {c['instance']} | {g.n} | {g.m} | {c['method']} | {c['seconds']} | {c['width_t0']} | "
-                  f"{c['staircase_hv']} | {c['hv20']} |")
+                  f"{c['staircase_hv']} | {c['hv20']} | **{-c['hv20']}** |")
     md += ["", "## Metaheuristikat", "",
-           "| instanca | algoritmi | seed | vlerësime | staircase HV fillim → fund | HV20 | pika jo-dominuese |",
-           "|---|---|---|---|---|---|---|"]
+           "| instanca | algoritmi | seed | vlerësime | staircase HV fillim → fund | HV20 | **score (−HV20)** | pika jo-dominuese |",
+           "|---|---|---|---|---|---|---|---|"]
     for r in runs:
         md.append(f"| {r['instance']} | {r['algo']} | {r['seed']} | {r['evals']} | {r['history'][0][2]} → {r['best_hv']} | "
-                  f"{r['hv20']} | {r['n_points']} |")
+                  f"{r['hv20']} | **{-r['hv20']}** | {r['n_points']} |")
     md += ["", "## Fronti final (bashkimi i të gjitha ekzekutimeve, 20 pikat me HV maksimal)", "",
            "| instanca | **score (−HV)** | HV | HV i normalizuar | pikat (madhësia, gjerësia) |",
            "|---|---|---|---|---|"]

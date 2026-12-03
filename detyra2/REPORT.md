@@ -282,13 +282,13 @@ pikën e referencës; pas gjetjes së kodit zyrtar kaluam te (n, n).
 Score zyrtar = −HV me pikë reference (n, n), sa më negativ aq më mirë. Top score-i në renditjen
 zyrtare për small-graph është −1 829 919; rezultati ynë është 99.6% e tij.
 
-HV i frontit me 20 pika për secilin algoritëm (seed 1 / seed 2):
+Score zyrtar (−HV) i frontit me 20 pika për secilin algoritëm (seed 1 / seed 2), sa më negativ aq më mirë:
 
 | Instanca | HC | SA | ILS | GA |
 |---|---|---|---|---|
-| easy | 1 814 595 / 1 814 598 | 1 821 184 / 1 821 188 | **1 821 433** / 1 816 530 | 1 814 557 / 1 814 547 |
-| medium | 1 628 394 / 1 624 805 | 1 687 765 / 1 686 433 | 1 676 055 / **1 689 103** | 1 609 555 / 1 608 758 |
-| hard | **5 405 520** / 5 401 295 | 4 793 765 / 4 800 220 | 5 403 558 / 5 401 118 | 4 909 623 / 4 871 932 |
+| easy | −1 814 595 / −1 814 598 | −1 821 184 / −1 821 188 | **−1 821 433** / −1 816 530 | −1 814 557 / −1 814 547 |
+| medium | −1 628 394 / −1 624 805 | −1 687 765 / −1 686 433 | −1 676 055 / **−1 689 103** | −1 609 555 / −1 608 758 |
+| hard | **−5 405 520** / −5 401 295 | −4 793 765 / −4 800 220 | −5 403 558 / −5 401 118 | −4 909 623 / −4 871 932 |
 
 Grafikët e konvergjencës dhe të fronteve Pareto janë në
 `04_torso_decomposition_local_search/results/`.
