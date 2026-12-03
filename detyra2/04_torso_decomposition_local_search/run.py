@@ -2,11 +2,11 @@
 Ekzekutimi i plotë për Torso Decompositions (përdoret lokalisht dhe në Kaggle).
 
     python run.py --seconds 30                 # provë e shpejtë lokale
-    python run.py --seconds 900 --seeds 2      # versioni i Kaggle (paralel në të gjitha CPU-të)
+    python run.py --seconds 600 --seeds 2      # versioni i Kaggle (paralel në të gjitha CPU-të)
 
 Hapat:
 1. zgjidhjet konstruktive (min-degree, min-fill) për çdo instancë;
-2. SA dhe ILS për çdo instancë dhe çdo seed, paralelisht (multiprocessing);
+2. HC, SA, ILS dhe GA për çdo instancë dhe çdo seed, paralelisht (multiprocessing);
 3. bashkimi i fronteve, zgjedhja e ≤ 20 pikave me hypervolume maksimal (DP);
 4. verifikimi i çdo vektori me vlerësimin e pavarur `torso.evaluate`;
 5. dalja: submissions/*.json, results/results.md, results/*.png, results/summary.json.
@@ -21,12 +21,13 @@ import os
 import random
 import time
 
-from search import Evaluator, hv_of, iterated_local_search, min_degree_order, min_fill_order, simulated_annealing
+from search import (Evaluator, genetic_algorithm, hill_climbing, hv_of, iterated_local_search, min_degree_order,
+                    min_fill_order, simulated_annealing)
 from torso import (CHALLENGE_ID, PROBLEM_IDS, Graph, evaluate, front_from_widths, hypervolume,
                    load_graph, pareto_filter, score, select_best_subset)
 
 INSTANCES = ["easy", "medium", "hard"]
-ALGOS = {"SA": simulated_annealing, "ILS": iterated_local_search}
+ALGOS = {"HC": hill_climbing, "SA": simulated_annealing, "ILS": iterated_local_search, "GA": genetic_algorithm}
 
 
 def constructive(name, data_dir):
@@ -121,7 +122,7 @@ def main():
                          "points": [{"torso_size": g.n - t, "torso_width": wt} for t, wt in chosen]}
         with open(os.path.join(sub_dir, f"{name}_{PROBLEM_IDS[name]}.json"), "w") as fh:
             json.dump([{"decisionVector": vectors, "problem": PROBLEM_IDS[name], "challenge": CHALLENGE_ID,
-                        "name": f"torso-{name}", "description": "SA + ILS, Detyra 2 AI (UP)"}], fh)
+                        "name": f"torso-{name}", "description": "HC, SA, ILS, GA - Detyra 2 AI (UP)"}], fh)
         print(f"[{name}] fronti final: {len(chosen)} pika, score = -HV = {-hv} "
               f"(HV i normalizuar {hv / (g.n * g.n):.4f})",
               flush=True)
@@ -164,10 +165,6 @@ def write_report(res_dir, args, graphs, cons_rows, runs, summary):
           f"i ESA-s (`combine_scores`): minimizim i (gjerësia, t), pika e referencës **(n, n)**, sa më negativ aq më "
           f"mirë. *Staircase HV* = HV i frontit të plotë të një permutacioni (funksioni objektiv); *HV20* = HV i "
           f"20 pikave më të mira (sa lejon dorëzimi).", "",
-          "> Shënim: tabelat e konstruktivave dhe të ekzekutimeve janë nga ekzekutimi në Kaggle, kur HV llogaritej "
-          "me pikë reference (n, 501). Dallimi nga (n, n) është konstant për çdo instancë, pra krahasimi mes "
-          "algoritmeve mbetet i njëjtë. Fronti final më poshtë është rivlerësuar me formulën zyrtare "
-          "(`python official_score.py`).", "",
           "## Instancat dhe zgjidhjet konstruktive", "",
           "| instanca | n | m | metoda | koha (s) | gjerësia (t=0) | staircase HV | HV20 |", "|---|---|---|---|---|---|---|---|"]
     for c in cons_rows:
@@ -196,7 +193,7 @@ def plots(res_dir, graphs, cons_rows, runs, summary):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"SA": "#2a6fdb", "ILS": "#e07b1f"}
+    colors = {"HC": "#7a7a7a", "SA": "#2a6fdb", "ILS": "#e07b1f", "GA": "#2e9e5b"}
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
     for ax, name in zip(axes, INSTANCES):
         for r in runs:
@@ -209,7 +206,7 @@ def plots(res_dir, graphs, cons_rows, runs, summary):
         ax.set_ylabel("staircase HV (më i miri)")
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8)
-    fig.suptitle("Konvergjenca e SA dhe ILS")
+    fig.suptitle("Konvergjenca e HC, SA, ILS dhe GA")
     fig.tight_layout()
     fig.savefig(os.path.join(res_dir, "convergence.png"), dpi=130)
     plt.close(fig)

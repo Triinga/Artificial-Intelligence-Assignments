@@ -95,26 +95,51 @@ Arsyetimi për zgjedhjen e pozicioneve:
 Në provat e para, lëvizjet krejt të rastit pothuajse gjithmonë e përkeqësonin zgjidhjen min-degree, dhe
 kjo e motivoi fqinjësinë lokale.
 
-### 3.4 Simulated Annealing (SA)
+Të katër metaheuristikat (§3.4–3.7) përdorin të njëjtin objektiv dhe të njëjtat lëvizje, prandaj
+krahasohen drejtpërdrejt. Renditja shkon nga më e thjeshta te më e avancuara: **hill climbing → SA →
+ILS → algoritëm evolutiv**.
+
+### 3.4 Hill Climbing (HC)
+* Një zgjidhje e vetme, që fillon nga renditja konstruktive.
+* Në çdo hap provohet një lëvizje e rastit (swap/insert). Pranohet vetëm nëse objektivi **rritet ose
+  mbetet i njëjtë** (lëvizja anësore lejon kalimin nëpër plateau). Përndryshe lëvizja anulohet.
+* Nuk pranon kurrë përkeqësime dhe nuk ka perturbim, prandaj ngec në optimumin e parë lokal. Shërben si
+  bazë krahasimi për metaheuristikat e tjera.
+
+### 3.5 Simulated Annealing (SA)
 * Përkeqësimi Δ < 0 pranohet me probabilitet exp(Δ/T).
 * **T₀ kalibrohet automatikisht** si mesatarja e |Δ| e 100 lëvizjeve përkeqësuese. Kështu në fillim një
   përkeqësim tipik pranohet me probabilitet ≈ e⁻¹.
 * T ulet **gjeometrikisht** sipas kohës, nga T₀ deri në 0.01.
 
-### 3.5 Iterated Local Search (ILS)
+### 3.6 Iterated Local Search (ILS)
 * **Kërkim lokal:** hill climbing me first improvement mbi lëvizje të rastit, duke lejuar lëvizje anësore
   (plateau), deri në 200 dështime radhazi.
 * **Perturbim:** 8 lëvizje të rastit.
 * **Pranimi:** vazhdohet nga zgjidhja e re nëse nuk është më e keqe se më e mira; përndryshe kthehet te
   më e mira.
 
-### 3.6 Fronti final
+### 3.7 Algoritëm evolutiv (gjenetik, GA)
+* **Individi** = një renditje e nyjeve; **fitness** = hypervolume i frontit të saj.
+* **Popullata** (20 individë): zgjidhja konstruktive + 19 kopje të saj me nga 30 lëvizje të rastit.
+* **Seleksioni:** turne me 3 individë (fiton më i miri).
+* **Kryqëzimi:** *Order Crossover (OX)*. Fëmija merr një segment nga prindi 1 në të njëjtat pozicione,
+  kurse pozicionet e tjera mbushen me nyjet e mbetura sipas rendit të prindit 2. Kështu fëmija është
+  gjithmonë permutacion i vlefshëm dhe trashëgon rendin relativ të nyjeve nga të dy prindërit.
+* **Mutacioni:** 1–3 lëvizje swap/insert me probabilitet 0.9.
+* **Elitizmi:** 2 individët më të mirë kalojnë drejtpërdrejt në gjeneratën tjetër, prandaj më i miri
+  nuk humbet kurrë.
+
+### 3.8 Fronti final
 Bashkohen arkivat e të gjitha ekzekutimeve dhe frontet konstruktive. Me **programim dinamik** zgjidhen
 ≤ 20 pikat që **maksimizojnë hypervolume-in**; në 2D kjo zgjedhje është optimale dhe testohet kundrejt
 forcës brutale. Çdo vektor i zgjedhur **rivlerësohet** me `torso.evaluate` para se të shkruhet në skedarin
 e dorëzimit.
 
 ## 4. Rezultatet
+
+> Rezultatet më poshtë janë nga ekzekutimi i parë në Kaggle (vetëm SA dhe ILS, 900 s). Ekzekutimi i ri
+> me të katër algoritmet (HC, SA, ILS, GA, 600 s, score zyrtar) do ta zëvendësojë këtë seksion.
 
 Ekzekutuar në **Kaggle** (4 CPU, Python 3.13): **900 s për ekzekutim**, **2 seed** për çdo algoritëm,
 12 ekzekutime paralelisht, 46 min gjithsej. Testet kaluan edhe në Kaggle. Tabelat e plota janë te
@@ -186,7 +211,7 @@ Pas shkarkimit nga Kaggle u **rivlerësuan lokalisht** dhe japin saktësisht të
 ## 5. Ekzekutimi
 
 **Në Kaggle** (versioni i raportuar):
-* notebook-u `kaggle/torso_decompositions.ipynb` ndërtohet me `python make_notebook.py --seconds 900 --seeds 2`;
+* notebook-u `kaggle/torso_decompositions.ipynb` ndërtohet me `python make_notebook.py --seconds 600 --seeds 2`;
 * dërgohet me `kaggle kernels push -p kaggle`;
 * rezultatet merren me `kaggle kernels output tringab/torso-decompositions-spoc3`.
 
@@ -198,7 +223,7 @@ python -m unittest test_torso -v              # validimi i vlerësimit
 python official_score.py                      # score-i zyrtar (−HV, ref (n, n)) i submissions/*.json
 python run.py --report-only                   # rindërton results.md nga summary.json
 python run.py --seconds 30                    # provë e shkurtër (të gjitha instancat, paralel)
-python run.py --seconds 900 --seeds 2         # si në Kaggle
+python run.py --seconds 600 --seeds 2         # si në Kaggle
 ```
 
 ## 6. Skedarët
@@ -206,7 +231,7 @@ python run.py --seconds 900 --seeds 2         # si në Kaggle
 | Skedari | Përmbajtja |
 |---|---|
 | `torso.py` | leximi i grafit, vlerësimi, fronti, hypervolume, zgjedhja e 20 pikave (DP) |
-| `search.py` | vlerësuesi inkremental, min-degree, min-fill, SA, ILS |
+| `search.py` | vlerësuesi inkremental, min-degree, min-fill, HC, SA, ILS, GA (me Order Crossover) |
 | `official_score.py` | score-i zyrtar i dorëzimeve (−HV, pikë reference (n, n)) dhe rizgjedhja e 20 pikave |
 | `run.py` | ekzekutimi paralel, bashkimi i fronteve, dorëzimet, tabela dhe grafikët |
 | `make_notebook.py` | ndërton notebook-un e Kaggle nga këta skedarë |

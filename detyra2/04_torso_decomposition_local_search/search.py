@@ -4,7 +4,8 @@ Zgjidhjet fillestare (konstruktive) dhe metaheuristikat për Torso Decomposition
 * Evaluator – mban permutacionin dhe fqinjësinë në "hapësirën e pozicioneve" si bitset-e, që lëvizjet
   swap/insert të përditësohen në mënyrë inkrementale (pa e rindërtuar nga lista e brinjëve).
 * Konstruktive: min-degree dhe min-fill (renditje eliminimi klasike për treewidth).
-* Metaheuristikat: Simulated Annealing (SA) dhe Iterated Local Search (ILS).
+* Metaheuristikat: Hill Climbing (HC), Simulated Annealing (SA), Iterated Local Search (ILS) dhe
+  një algoritëm evolutiv (gjenetik, GA).
   Funksioni objektiv (maksimizohet) = hypervolume i frontit të plotë që jep permutacioni,
   HV(π) = Σ_t (n − w_π(t)), ku w_π(t) = gjerësia e torsos me prag t (pika e referencës zyrtare (n, n)).
 """
@@ -332,6 +333,97 @@ def iterated_local_search(g, start, seconds, seed, ls_tries=200, kick=8, log_eve
         archive.add(w, ev.perm)
     history.append((time.perf_counter() - start_t, ev.evals, best))
     return {"best_hv": best, "best_perm": best_perm, "archive": archive, "history": history, "evals": ev.evals}
+
+
+def hill_climbing(g, start, seconds, seed, log_every=1.0):
+    """Hill climbing: një zgjidhje, lëvizje të rastit (swap/insert), pranohen vetëm lëvizjet që
+    e përmirësojnë objektivin ose e lënë të njëjtë (lëvizje anësore nëpër plateau). Pa perturbim dhe
+    pa pranim të përkeqësimeve – prandaj ngec në optimumin e parë lokal."""
+    rng = random.Random(seed)
+    ev = Evaluator(g, start)
+    w = ev.widths()
+    cur, cur_w, cur_deg = hv_of(w), w, ev.deg
+    archive = Archive()
+    archive.add(w, ev.perm)
+    start_t = time.perf_counter()
+    history = [(0.0, ev.evals, cur)]
+    next_log = log_every
+    while (el := time.perf_counter() - start_t) < seconds:
+        move, undo = random_move(ev, rng, cur_w)
+        apply(ev, move)
+        w = ev.widths()
+        val = hv_of(w)
+        if val >= cur:
+            cur, cur_w, cur_deg = val, w, ev.deg
+            archive.add(w, ev.perm)
+        else:
+            apply(ev, undo)
+            ev.deg = cur_deg
+        if el >= next_log:
+            history.append((el, ev.evals, cur))
+            next_log += log_every
+    history.append((time.perf_counter() - start_t, ev.evals, cur))
+    return {"best_hv": cur, "best_perm": list(ev.perm), "archive": archive, "history": history, "evals": ev.evals}
+
+
+def order_crossover(p1: list[int], p2: list[int], rng: random.Random) -> list[int]:
+    """Order Crossover (OX): fëmija merr një segment të vazhdueshëm nga prindi 1 (në të njëjtat
+    pozicione), kurse pozicionet e tjera mbushen me nyjet e mbetura sipas rendit të prindit 2.
+    Rezultati është gjithmonë permutacion i vlefshëm."""
+    n = len(p1)
+    a, b = sorted(rng.sample(range(n + 1), 2))
+    child = [-1] * n
+    child[a:b] = p1[a:b]
+    used = set(p1[a:b])
+    rest = iter(v for v in p2 if v not in used)
+    for i in list(range(0, a)) + list(range(b, n)):
+        child[i] = next(rest)
+    return child
+
+
+def genetic_algorithm(g, start, seconds, seed, pop_size=20, elite=2, tournament=3, p_mut=0.9,
+                      init_moves=30, log_every=1.0):
+    """Algoritëm evolutiv (gjenetik) mbi permutacione.
+    * Individi = një renditje e nyjeve; fitness = hypervolume i frontit të saj (maksimizohet).
+    * Popullata fillestare: zgjidhja konstruktive + kopje të saj me `init_moves` lëvizje të rastit.
+    * Seleksioni: turne me `tournament` individë. Kryqëzimi: Order Crossover (OX).
+    * Mutacioni: 1–3 lëvizje swap/insert me probabilitet `p_mut`. Elitizmi: `elite` më të mirët kalojnë
+      drejtpërdrejt në gjeneratën tjetër."""
+    rng = random.Random(seed)
+    archive = Archive()
+    evals = 0
+    start_t = time.perf_counter()
+
+    def make(perm, mutations=0):
+        nonlocal evals
+        ev = Evaluator(g, perm)
+        for _ in range(mutations):
+            apply(ev, random_move(ev, rng)[0])
+        w = ev.widths()
+        evals += 1
+        archive.add(w, ev.perm)
+        return hv_of(w), list(ev.perm)
+
+    pop = [make(start)] + [make(start, init_moves) for _ in range(pop_size - 1)]
+    best = max(pop)
+    history = [(0.0, evals, best[0])]
+    next_log = log_every
+    while (el := time.perf_counter() - start_t) < seconds:
+        pop.sort(reverse=True)
+        new_pop = pop[:elite]
+        while len(new_pop) < pop_size and time.perf_counter() - start_t < seconds:
+            p1 = max(rng.sample(pop, tournament))[1]
+            p2 = max(rng.sample(pop, tournament))[1]
+            child = order_crossover(p1, p2, rng)
+            new_pop.append(make(child, rng.randint(1, 3) if rng.random() < p_mut else 0))
+        pop = new_pop
+        best = max(best, max(pop))
+        el = time.perf_counter() - start_t
+        if el >= next_log:
+            history.append((el, evals, best[0]))
+            next_log += log_every
+    history.append((time.perf_counter() - start_t, evals, best[0]))
+    return {"best_hv": best[0], "best_perm": best[1], "archive": archive, "history": history, "evals": evals}
 
 
 def _restart(ev, g, perm):

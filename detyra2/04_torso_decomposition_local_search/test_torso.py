@@ -72,5 +72,31 @@ class Tests(unittest.TestCase):
         self.assertEqual(w[-1], 0)
 
 
+class SearchTests(unittest.TestCase):
+    def test_order_crossover_gives_permutation(self):
+        from search import order_crossover
+        rng = random.Random(0)
+        for _ in range(200):
+            n = rng.randint(2, 30)
+            p1, p2 = list(range(n)), list(range(n))
+            rng.shuffle(p1)
+            rng.shuffle(p2)
+            self.assertEqual(sorted(order_crossover(p1, p2, rng)), list(range(n)))
+
+    def test_algorithms_return_valid_permutations(self):
+        """HC, SA, ILS dhe GA: rezultati është permutacion dhe HV-ja e tij përputhet me vlerësimin."""
+        from search import (Evaluator, genetic_algorithm, hill_climbing, iterated_local_search, min_degree_order,
+                            simulated_annealing)
+        g = random_graph(40, 0.15, random.Random(2))
+        start = min_degree_order(g)
+        start_hv = staircase_hv(suffix_widths(outdegrees(g, start)))
+        for algo in (hill_climbing, simulated_annealing, iterated_local_search, genetic_algorithm):
+            r = algo(g, start, 0.3, seed=1)
+            self.assertEqual(sorted(r["best_perm"]), list(range(40)), algo.__name__)
+            self.assertEqual(staircase_hv(suffix_widths(outdegrees(g, r["best_perm"]))), r["best_hv"], algo.__name__)
+            if algo is not simulated_annealing:          # HC, ILS, GA (me elitizëm) nuk përkeqësohen
+                self.assertGreaterEqual(r["best_hv"], start_hv, algo.__name__)
+
+
 if __name__ == "__main__":
     unittest.main()

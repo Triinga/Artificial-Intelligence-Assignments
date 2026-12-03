@@ -2,7 +2,7 @@
 Ndërton notebook-un e Kaggle (kaggle/torso_decompositions.ipynb) nga skedarët e këtij folderi,
 që kodi në Kaggle të jetë identik me atë në repository.
 
-    python make_notebook.py --seconds 900 --seeds 2
+    python make_notebook.py --seconds 600 --seeds 2
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def code(text):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seconds", type=int, default=900)
+    ap.add_argument("--seconds", type=int, default=600)
     ap.add_argument("--seeds", type=int, default=2)
     args = ap.parse_args()
 
@@ -38,8 +38,10 @@ Detyra 2, Problemi 4 – Inteligjenca Artificiale (Master), Universiteti i Prish
   vektori `x = [p_1..p_n, t]` (permutacion + prag). Torso = n − t nyjet e fundit. Objektivat: madhësia e
   torsos ↑ dhe gjerësia e torsos (outdegree max pas shtimit të brinjëve) ↓. Dorëzohen ≤ 20 vektorë,
   vlerësimi bëhet me hypervolume.
-* **Zgjidhja:** renditje konstruktive (min-degree, min-fill) → **Simulated Annealing** dhe
-  **Iterated Local Search** me lëvizjet swap/insert. Objektivi = hypervolume i frontit të permutacionit.
+* **Zgjidhja:** renditje konstruktive (min-degree, min-fill) → **Hill Climbing**, **Simulated Annealing**,
+  **Iterated Local Search** dhe **algoritëm evolutiv (GA)** me lëvizjet swap/insert dhe Order Crossover.
+  Objektivi = hypervolume i frontit të permutacionit; score-i = −HV me pikë reference (n, n), si te kodi
+  zyrtar i ESA-s.
   Në fund bashkohen frontet dhe zgjidhen 20 pikat me HV maksimal (programim dinamik).
 * Çdo ekzekutim zgjat **{args.seconds} s**, me **{args.seeds} seed** për algoritëm, paralelisht në të gjitha CPU-të e Kaggle.
 """),
