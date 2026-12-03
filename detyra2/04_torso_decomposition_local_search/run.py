@@ -22,7 +22,7 @@ import random
 import time
 
 from search import Evaluator, hv_of, iterated_local_search, min_degree_order, min_fill_order, simulated_annealing
-from torso import (CHALLENGE_ID, PROBLEM_IDS, WIDTH_CAP, Graph, evaluate, front_from_widths, hypervolume,
+from torso import (CHALLENGE_ID, PROBLEM_IDS, Graph, evaluate, front_from_widths, hypervolume,
                    load_graph, pareto_filter, score, select_best_subset)
 
 INSTANCES = ["easy", "medium", "hard"]
@@ -117,13 +117,13 @@ def main():
             vectors.append(x)
         hv = hypervolume(chosen, g.n)
         summary[name] = {"n": g.n, "m": g.m, "hv": hv, "score": score(chosen, g.n),
-                         "hv_normalized": hv / (g.n * WIDTH_CAP),
+                         "hv_normalized": hv / (g.n * g.n),
                          "points": [{"torso_size": g.n - t, "torso_width": wt} for t, wt in chosen]}
         with open(os.path.join(sub_dir, f"{name}_{PROBLEM_IDS[name]}.json"), "w") as fh:
             json.dump([{"decisionVector": vectors, "problem": PROBLEM_IDS[name], "challenge": CHALLENGE_ID,
                         "name": f"torso-{name}", "description": "SA + ILS, Detyra 2 AI (UP)"}], fh)
         print(f"[{name}] fronti final: {len(chosen)} pika, score = -HV = {-hv} "
-              f"(HV i normalizuar {hv / (g.n * WIDTH_CAP):.4f})",
+              f"(HV i normalizuar {hv / (g.n * g.n):.4f})",
               flush=True)
 
     with open(os.path.join(res_dir, "summary.json"), "w") as fh:
@@ -147,7 +147,9 @@ def report_from_summary(args):
         g = graphs[name] = Graph(0, [], name)
         g.n, g.m = s["n"], s["m"]
         chosen = [(s["n"] - p["torso_size"], p["torso_width"]) for p in s["points"]]
-        s["score"] = score(chosen, s["n"])
+        s["hv"] = hypervolume(chosen, s["n"])
+        s["score"] = -s["hv"]
+        s["hv_normalized"] = s["hv"] / (s["n"] * s["n"])
     args.seconds, args.seeds = data["seconds_per_run"], data["seeds"]
     with open(os.path.join(res_dir, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh)
@@ -158,11 +160,14 @@ def report_from_summary(args):
 
 def write_report(res_dir, args, graphs, cons_rows, runs, summary):
     md = ["# Rezultatet – Torso Decompositions (ESA SpOC-3)", "",
-          f"{args.seconds:.0f} s për ekzekutim, {args.seeds} seed për algoritëm. Hypervolume: minimizim i (t, gjerësia), "
-          f"pika e referencës (n, 501). *Staircase HV* = HV i frontit të plotë të një permutacioni (funksioni "
-          f"objektiv); *HV20* = HV i 20 pikave më të mira (sa lejon dorëzimi). **Score = −HV** (konventa e "
-          f"pygmo-s: minimizim, sa më negativ aq më mirë). Pika e referencës është zgjedhja jonë, sepse ESA "
-          f"nuk e publikon, prandaj score-i nuk krahasohet drejtpërdrejt me renditjen zyrtare.", "",
+          f"{args.seconds:.0f} s për ekzekutim, {args.seeds} seed për algoritëm. **Score = −HV** si te kodi zyrtar "
+          f"i ESA-s (`combine_scores`): minimizim i (gjerësia, t), pika e referencës **(n, n)**, sa më negativ aq më "
+          f"mirë. *Staircase HV* = HV i frontit të plotë të një permutacioni (funksioni objektiv); *HV20* = HV i "
+          f"20 pikave më të mira (sa lejon dorëzimi).", "",
+          "> Shënim: tabelat e konstruktivave dhe të ekzekutimeve janë nga ekzekutimi në Kaggle, kur HV llogaritej "
+          "me pikë reference (n, 501). Dallimi nga (n, n) është konstant për çdo instancë, pra krahasimi mes "
+          "algoritmeve mbetet i njëjtë. Fronti final më poshtë është rivlerësuar me formulën zyrtare "
+          "(`python official_score.py`).", "",
           "## Instancat dhe zgjidhjet konstruktive", "",
           "| instanca | n | m | metoda | koha (s) | gjerësia (t=0) | staircase HV | HV20 |", "|---|---|---|---|---|---|---|---|"]
     for c in cons_rows:

@@ -19,8 +19,8 @@ përkufizimet dhe instancat.
 * **Torso:** n − t nyjet e fundit. **Madhësia** = n − t. **Gjerësia** = outdegree maksimal i një nyjeje të
   torsos, duke numëruar edhe brinjët e reja.
 * **Objektivat:** madhësia e torsos **maksimale** (t minimal) dhe gjerësia **minimale**. Problemi është
-  shumë-objektiv: dorëzohen **≤ 20 vektorë** dhe cilësia matet me **hypervolume**. Gjerësia mbi 500
-  vlerësohet si 501.
+  shumë-objektiv: dorëzohen **≤ 20 vektorë** dhe cilësia matet me **hypervolume**. Nëse ndonjë nyje e
+  permutacionit (edhe para pragut t) ka grad mbi 500, gjerësia vlerësohet si 501.
 
 | Instanca | ID e problemit | Nyje | Brinjë |
 |---|---|---|---|
@@ -47,14 +47,21 @@ grafin hard. Lëvizjet swap/insert i përditësojnë bitset-et në mënyrë **in
 **Një permutacion jep një front të tërë.** Për çdo prag t, gjerësia është `w(t) = max_{i ≥ t} outdeg(i)`
 (maksimumi i sufiksit). Kështu çdo permutacion jep menjëherë pikat (t, w(t)) për të gjitha t.
 
-**Hypervolume.** Minimizojmë (t, gjerësia) me pikë reference **(n, 501)**. README-ja zyrtare nuk e
-specifikon pikën e referencës. Zgjedhja jonë bazohet në rregullin që gjerësia mbi 500 = 501 dhe në
-t ≤ n − 1. Raportojmë edhe HV-në e normalizuar, HV / (n · 501).
+**Score-i zyrtar.** Në faqen e problemit në platformën e ESA-s (optimize.esa.int → SpOC 3 → *Evaluation
+code*) gjendet kodi zyrtar i vlerësimit (`graph_torso_udp`, klasë UDP e pygmo-s). Prej tij del:
 
-**Score.** pygmo (biblioteka e ESA-s) minimizon, prandaj score-i raportohet si **score = −HV**: sa
-më negativ, aq më mirë (funksioni `torso.score`). Meqë pika e referencës është zgjedhja jonë, score-i
-shërben për të krahasuar algoritmet tona me njëri-tjetrin. Score-in zyrtar e jep vetëm platforma e ESA-s,
-pas dorëzimit të skedarëve `submissions/*.json`.
+* `fitness(x) = [gjerësia, t]`, ku të dyja minimizohen;
+* nëse **ndonjë** nyje e permutacionit ka grad > 500 (edhe para pragut t), gjerësia = 501;
+* **score = −HV** me pikë reference **(n, n)** (funksioni `combine_scores`): sa më negativ, aq më mirë.
+
+Prandaj score-i del "minus miliona": kufiri teorik është −n², pra −1 841 449 (easy), −1 957 201 (medium)
+dhe −5 885 476 (hard). `torso.py` e ndjek këtë formulë saktësisht (funksioni `torso.score`), dhe
+`python official_score.py` llogarit score-in zyrtar të skedarëve të dorëzimit. Raportojmë edhe HV / n².
+
+> Në versionin e parë HV llogaritej me pikë reference (n, 501), sepse README-ja në GitHub nuk e jep
+> pikën e referencës. Pasi gjetëm kodin zyrtar, kaluam te (n, n). Tabelat e ekzekutimeve në Kaggle
+> (§4) janë ende me (n, 501); dallimi është konstant për çdo instancë, pra krahasimi mes algoritmeve
+> nuk ndryshon.
 
 ## 3. Algoritmet
 
@@ -69,7 +76,7 @@ Këto janë heuristikat klasike për renditjen e eliminimit (treewidth). Gjerës
 ### 3.2 Funksioni objektiv për metaheuristikat
 Maksimizohet hypervolume-i i frontit të plotë që jep permutacioni:
 
-$$HV(\pi) = \sum_{t=0}^{n-1} \big(501 - w_\pi(t)\big)$$
+$$HV(\pi) = \sum_{t=0}^{n-1} \big(n - w_\pi(t)\big)$$
 
 Kështu problemi shumë-objektiv kthehet në një objektiv të vetëm, pa humbur informatë për asnjë prag t.
 Të gjitha pikat jo-dominuese që gjenden gjatë kërkimit ruhen në një **arkiv**.
@@ -113,15 +120,21 @@ Ekzekutuar në **Kaggle** (4 CPU, Python 3.13): **900 s për ekzekutim**, **2 se
 12 ekzekutime paralelisht, 46 min gjithsej. Testet kaluan edhe në Kaggle. Tabelat e plota janë te
 [results/results.md](results/results.md) dhe të dhënat e papërpunuara te `results/summary.json`.
 
-**Fronti final** (≤ 20 pika). Score = −HV (sa më negativ, aq më mirë); HV i normalizuar = HV / (n · 501):
+**Fronti final** (≤ 20 pika), me **score-in zyrtar** = −HV me pikë reference (n, n):
 
-| Instanca | Score i konstruktives më të mirë | **Score SA + ILS (fronti final)** | HV i norm.: konstruktive → final | Përmirësimi |
+| Instanca | Konstruktive më e mirë | **SA + ILS (fronti final)** | Kufiri teorik (−n²) | HV / n²: konstruktive → final |
 |---|---|---|---|---|
-| easy | −652 926 (min-degree) | **−661 195** | 0.9604 → **0.9726** | +1.3% |
-| medium | −348 951 (min-fill) | **−447 523** | 0.4979 → **0.6385** | +28% |
-| hard | −123 602 (min-degree) | **−767 112** | 0.1017 → **0.6311** | ×6.2 |
+| easy (small-graph) | −1 814 518 (min-degree) | **−1 822 787** | −1 841 449 | 0.9854 → **0.9899** |
+| medium (medium-graph) | −1 605 253 (min-fill) | **−1 703 825** | −1 957 201 | 0.8202 → **0.8705** |
+| hard (large-graph) | −4 793 652 (min-degree) | **−5 435 470** | −5 885 476 | 0.8145 → **0.9235** |
 
-Kufiri teorik i score-it është −n · 501: −679 857 (easy), −700 899 (medium) dhe −1 215 426 (hard).
+Për krahasim, **top score-i në renditjen zyrtare për small-graph është −1 829 919**. Rezultati ynë
+(−1 822 787) është 99.6% e tij.
+
+Pas gjetjes së kodit zyrtar, 20 pikat u **rizgjodhën** nga të gjitha pragjet t të permutacioneve të
+dorëzuara (`python official_score.py --reselect`). Te hard kjo e përmirësoi score-in nga −5 341 022 në
+−5 435 470: një vektor kishte grad > 500 para pragut (pra gjerësi 501 sipas kodit zyrtar), dhe u shtua
+pika me t = 0 (torso = grafi i tërë, gjerësi 499), e cila me pikë reference (n, n) ka vlerë të madhe.
 
 **Për çdo ekzekutim** (staircase HV = funksioni objektiv; HV20 = HV i 20 pikave më të mira të atij ekzekutimi):
 
@@ -137,7 +150,7 @@ Kufiri teorik i score-it është −n · 501: −679 857 (easy), −700 899 (med
 Pikat e frontit final, si (madhësia e torsos, gjerësia):
 * **easy:** (1357, 20), (972, 19), (898, 18), (784, 17), (782, 16), (567, 15), … , (160, 2), (84, 1)
 * **medium:** (1399, 270), (995, 260), (866, 250), … , (111, 26), (70, 15)
-* **hard:** (2377, 450), (2326, 399), (2262, 367), … , (193, 51), (99, 27)
+* **hard:** (2426, 499), (2376, 449), (2326, 399), … , (195, 52), (99, 27)
 
 ![Konvergjenca](results/convergence.png)
 
@@ -146,9 +159,10 @@ Pikat e frontit final, si (madhësia e torsos, gjerësia):
 **Analiza:**
 * **Metaheuristikat e përmirësojnë shumë frontin konstruktiv**, sidomos në grafet e dendura. Te hard,
   min-degree jep gjerësi ≈ 500 për çdo torso me mbi 500 nyje. Pas kërkimit, një torso me 1 554 nyje ka
-  gjerësi 173, dhe ajo me 2 377 nyje ka gjerësi 450. HV-ja rritet 6.2 herë.
-* **Te easy** fitimi është i vogël (+1.3%), sepse min-degree është tashmë shumë i mirë: gjerësia e plotë
-  është 20, kurse HV maksimal teorik është 1.0. Megjithatë fronti fiton pika të reja për torso të mesme
+  gjerësi 173, dhe ajo me 2 376 nyje ka gjerësi 449. Score-i zyrtar përmirësohet nga −4 793 652 në
+  −5 435 470 (+13%).
+* **Te easy** fitimi është i vogël (+0.5%), sepse min-degree është tashmë shumë i mirë: gjerësia e plotë
+  është 20, dhe HV / n² është 0.985 që në fillim. Megjithatë fronti fiton pika të reja për torso të mesme
   (p.sh. madhësi 567 me gjerësi 15 në vend të 20).
 * **Te hard ILS është më i qëndrueshëm se SA:** dy seed-et e ILS japin 781 455 dhe 774 736, kurse SA jep
   773 624 dhe 663 501. Kjo nuk vlen për çdo instancë: te easy ILS me seed 2 pothuajse nuk e
@@ -161,8 +175,8 @@ Pikat e frontit final, si (madhësia e torsos, gjerësia):
   pranimin e lëvizjeve anësore te ILS.
 * Te easy dhe hard kurbat ende rriten në fund të 900 s, prandaj me më shumë kohë fronti do të
   përmirësohej edhe më.
-* **Bashkimi i ekzekutimeve ndihmon:** fronti final (HV 767 112 te hard) është më i mirë se çdo
-  ekzekutim i veçantë (max 763 201), sepse ekzekutimet e ndryshme gjejnë pika të mira në rajone të
+* **Bashkimi i ekzekutimeve ndihmon:** te hard fronti final është më i mirë se çdo ekzekutim i veçantë
+  (në metrikën e Kaggle-it: HV 767 112 kundrejt max 763 201), sepse ekzekutimet e ndryshme gjejnë pika të mira në rajone të
   ndryshme të frontit.
 
 **Skedarët e dorëzimit** (`submissions/*.json`) janë në formatin zyrtar të ESA-s: 20 vektorë për
@@ -181,7 +195,8 @@ Pas shkarkimit nga Kaggle u **rivlerësuan lokalisht** dhe japin saktësisht të
 ```bash
 pip install -r ../requirements.txt
 python -m unittest test_torso -v              # validimi i vlerësimit
-python run.py --report-only                   # rindërton results.md (me score = −HV) nga summary.json
+python official_score.py                      # score-i zyrtar (−HV, ref (n, n)) i submissions/*.json
+python run.py --report-only                   # rindërton results.md nga summary.json
 python run.py --seconds 30                    # provë e shkurtër (të gjitha instancat, paralel)
 python run.py --seconds 900 --seeds 2         # si në Kaggle
 ```
@@ -192,6 +207,7 @@ python run.py --seconds 900 --seeds 2         # si në Kaggle
 |---|---|
 | `torso.py` | leximi i grafit, vlerësimi, fronti, hypervolume, zgjedhja e 20 pikave (DP) |
 | `search.py` | vlerësuesi inkremental, min-degree, min-fill, SA, ILS |
+| `official_score.py` | score-i zyrtar i dorëzimeve (−HV, pikë reference (n, n)) dhe rizgjedhja e 20 pikave |
 | `run.py` | ekzekutimi paralel, bashkimi i fronteve, dorëzimet, tabela dhe grafikët |
 | `make_notebook.py` | ndërton notebook-un e Kaggle nga këta skedarë |
 | `kaggle/` | notebook-u dhe metadata e Kaggle |

@@ -245,8 +245,11 @@ Procedura është "loja e eliminimit" dhe zbatohet me bitset-e: rreth 2–4 ms p
 me përditësim inkremental pas lëvizjeve. Një permutacion jep menjëherë një front të tërë, sepse
 w(t) = max_{i≥t} outdeg(i).
 
-Hypervolume llogaritet në (t, gjerësia) me pikë reference **(n, 501)**. Ky është supozimi ynë,
-bazuar në rregullin që gjerësia mbi 500 = 501.
+**Score-i zyrtar** del nga kodi i vlerësimit i ESA-s (`graph_torso_udp`, faqja e problemit në
+optimize.esa.int → *Evaluation code*): fitness(x) = [gjerësia, t]; nëse ndonjë nyje ka grad > 500 (edhe
+para pragut), gjerësia = 501; **score = −HV me pikë reference (n, n)**. Kufiri teorik është pra −n²
+(p.sh. −1 841 449 për easy). Versioni i parë përdorte (n, 501), sepse README-ja në GitHub nuk e jep
+pikën e referencës; pas gjetjes së kodit zyrtar kaluam te (n, n).
 
 ### 5.3 Algoritmet
 
@@ -266,14 +269,16 @@ bazuar në rregullin që gjerësia mbi 500 = 501.
 
 ### 5.4 Eksperimentet (Kaggle, 4 CPU, 12 ekzekutime × 900 s, 2 seed)
 
-| Instanca | Konstruktive më e mirë (HV i norm.) | SA + ILS, fronti final | **Score = −HV** | Më i miri i SA (staircase) | Më i miri i ILS (staircase) |
+| Instanca | Konstruktive më e mirë (score zyrtar) | **SA + ILS, fronti final (score zyrtar)** | Kufiri teorik (−n²) | Më i miri i SA (staircase*) | Më i miri i ILS (staircase*) |
 |---|---|---|---|---|---|
-| easy | 0.9604 | **0.9726** | **−661 195** | 660 648 | 660 040 |
-| medium | 0.4979 | **0.6385** | **−447 523** | 424 996 | 442 927 |
-| hard | 0.1017 | **0.6311** | **−767 112** | 773 624 | 781 455 |
+| easy | −1 814 518 | **−1 822 787** | −1 841 449 | 660 648 | 660 040 |
+| medium | −1 605 253 | **−1 703 825** | −1 957 201 | 424 996 | 442 927 |
+| hard | −4 793 652 | **−5 435 470** | −5 885 476 | 773 624 | 781 455 |
 
-Score-i raportohet si −HV (konventa e pygmo-s: minimizim, sa më negativ aq më mirë). Pika e referencës
-(n, 501) është zgjedhja jonë, sepse ESA nuk e publikon; score-in zyrtar e jep vetëm platforma e ESA-s.
+Score zyrtar = −HV me pikë reference (n, n), sa më negativ aq më mirë. Top score-i në renditjen
+zyrtare për small-graph është −1 829 919; rezultati ynë është 99.6% e tij.
+\* Kolonat staircase janë nga ekzekutimi në Kaggle, me pikë reference (n, 501); dallimi nga (n, n)
+është konstant për çdo instancë, pra krahasimi SA kundrejt ILS nuk ndryshon.
 
 Grafikët e konvergjencës dhe të fronteve Pareto janë në
 `04_torso_decomposition_local_search/results/`.
@@ -281,7 +286,8 @@ Grafikët e konvergjencës dhe të fronteve Pareto janë në
 ### 5.5 Përfundime
 
 * Metaheuristikat e përmirësojnë shumë frontin konstruktiv në grafet e dendura. Te hard, torsoja me
-  1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. HV-ja rritet 6.2 herë.
+  1 554 nyje ka gjerësi 173, kurse me min-degree gjerësia ishte ≈ 500. Score-i zyrtar përmirësohet nga
+  −4 793 652 në −5 435 470 (+13%).
 * **Te hard ILS është më i qëndrueshëm se SA**: dy seed-et e tij japin 781 455 dhe 774 736, kurse ato
   të SA japin 773 624 dhe 663 501. Te easy ndodh e kundërta (ILS seed 2: 652 927 → 652 954), prandaj
   me 2 seed dallimi nuk është statistikisht i sigurt. Peizazhi ka rrafshina të gjata (shumica e lëvizjeve s'e ndryshojnë

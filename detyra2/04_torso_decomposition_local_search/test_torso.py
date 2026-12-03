@@ -52,10 +52,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(pts, [(0, 5), (2, 4), (4, 3), (5, 2), (7, 1), (8, 0)])
         self.assertEqual(hypervolume(pts, 10), staircase_hv(w))
         self.assertEqual(score(pts, 10), -hypervolume(pts, 10))       # score = −HV (konventa pygmo)
+        # HV me pikë reference (n, n) = numri i qelizave njësi të dominuara (numërim me forcë brutale)
+        cells = sum(any(t <= a and wt <= b for t, wt in pts) for a in range(10) for b in range(10))
+        self.assertEqual(hypervolume(pts, 10), cells)
         # nën-bashkësia optimale me DP = maksimumi me forcë brutale
         for k in (1, 2, 3, 4):
             best = max(hypervolume(list(c), 10) for c in itertools.combinations(pts, k))
             self.assertEqual(hypervolume(select_best_subset(pts, 10, k), 10), best)
+
+    def test_width_cap_like_official_code(self):
+        """Si te kodi i ESA-s: një grad > 500 kudo në permutacion (edhe para t) jep gjerësi 501 për çdo t."""
+        self.assertEqual(suffix_widths([600, 3, 1, 0]), [501, 501, 501, 501])
+        self.assertEqual(suffix_widths([500, 3, 1, 0]), [500, 3, 1, 0])
 
     def test_suffix_widths_monotone(self):
         g = random_graph(30, 0.2, random.Random(1))

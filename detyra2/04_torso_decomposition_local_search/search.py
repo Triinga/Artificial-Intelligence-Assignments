@@ -6,7 +6,7 @@ Zgjidhjet fillestare (konstruktive) dhe metaheuristikat për Torso Decomposition
 * Konstruktive: min-degree dhe min-fill (renditje eliminimi klasike për treewidth).
 * Metaheuristikat: Simulated Annealing (SA) dhe Iterated Local Search (ILS).
   Funksioni objektiv (maksimizohet) = hypervolume i frontit të plotë që jep permutacioni,
-  HV(π) = Σ_t (501 − w_π(t)), ku w_π(t) = gjerësia e torsos me prag t.
+  HV(π) = Σ_t (n − w_π(t)), ku w_π(t) = gjerësia e torsos me prag t (pika e referencës zyrtare (n, n)).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import math
 import random
 import time
 
-from torso import WIDTH_CAP, Graph, front_from_widths, suffix_widths
+from torso import Graph, front_from_widths, staircase_hv, suffix_widths
 
 
 # ============================================================================ vlerësues inkremental
@@ -96,7 +96,7 @@ class Evaluator:
 
 
 def hv_of(w: list[int]) -> int:
-    return sum(WIDTH_CAP - x for x in w)
+    return staircase_hv(w)
 
 
 # ============================================================================ konstruktive

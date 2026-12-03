@@ -8,8 +8,13 @@ Përkufizimet (README zyrtar, https://github.com/esa/SpOC3):
   nuk janë fqinjë, shtohet brinja {v, w} (e orientuar sipas permutacionit).
 * Torso = n - t elementet e fundit; madhësia = n - t; gjerësia = outdegree maksimal (me brinjët e reja)
   i një nyjeje në torso.
-* Objektivat: madhësia max (t min) dhe gjerësia min. Gjerësia > 500 vlerësohet si 501. Deri 20 vektorë
-  për dorëzim, cilësia matet me hypervolume.
+* Objektivat: madhësia max (t min) dhe gjerësia min. Deri 20 vektorë për dorëzim.
+
+Vlerësimi zyrtar (kodi i ESA-s, graph_torso_udp në optimize.esa.int, "Evaluation code")
+---------------------------------------------------------------------------------------
+* fitness(x) = [gjerësia, t] (të dyja minimizohen);
+* nëse NDONJË nyje e permutacionit (edhe para pragut t) ka grad > 500, gjerësia = 501;
+* score = −HV me pikë reference (n, n): `combine_scores` → -pg.hypervolume(points).compute([n, n]).
 
 Vlerësimi efikas
 ----------------
@@ -89,14 +94,17 @@ def outdegrees(g: Graph, perm: list[int]) -> list[int]:
 
 
 def suffix_widths(deg: list[int]) -> list[int]:
-    """w[t] = gjerësia e torsos kur pragu është t = max(deg[t:]), e kufizuar në 501."""
+    """w[t] = gjerësia e torsos kur pragu është t = max(deg[t:]).
+    Si te kodi zyrtar: nëse ndonjë nyje (kudo në permutacion) ka grad > 500, gjerësia = 501 për çdo t."""
     n = len(deg)
+    if deg and max(deg) >= WIDTH_CAP:
+        return [WIDTH_CAP] * n
     w = [0] * n
     best = 0
     for i in range(n - 1, -1, -1):
         if deg[i] > best:
             best = deg[i]
-        w[i] = min(best, WIDTH_CAP)
+        w[i] = best
     return w
 
 
@@ -109,37 +117,37 @@ def evaluate(g: Graph, x: list[int]) -> tuple[int, int]:
 
 
 # ============================================================================ fronti dhe hypervolume
-# Në hapësirën e minimizimit përdorim (t, gjerësia); pika e referencës = (n, 501).
+# Në hapësirën e minimizimit përdorim (t, gjerësia); pika e referencës = (n, n), si te kodi zyrtar.
 
 def front_from_widths(w: list[int]) -> list[tuple[int, int]]:
     """Pikat jo-dominuese (t, gjerësia) që jep një permutacion: për çdo gjerësi, t më i vogël."""
     pts, last = [], None
     for t, wt in enumerate(w):
-        if wt != last and wt < WIDTH_CAP:
+        if wt != last:
             pts.append((t, wt))
             last = wt
     return pts
 
 
 def staircase_hv(w: list[int]) -> int:
-    """Hypervolume i frontit të plotë të një permutacioni = Σ_t (501 - w[t]).
+    """Hypervolume i frontit të plotë të një permutacioni = Σ_t (n - w[t]), n = len(w).
     Përdoret si funksion objektiv nga metaheuristikat (maksimizohet)."""
-    return sum(WIDTH_CAP - x for x in w)
+    n = len(w)
+    return sum(n - x for x in w)
 
 
 def hypervolume(points: list[tuple[int, int]], n: int) -> int:
-    """Hypervolume 2D (minimizim i t dhe gjerësisë) me pikë reference (n, 501)."""
+    """Hypervolume 2D (minimizim i t dhe gjerësisë) me pikë reference (n, n), si te kodi zyrtar."""
     pts = pareto_filter(points)
     hv = 0
     for k, (t, wt) in enumerate(pts):
         t_next = pts[k + 1][0] if k + 1 < len(pts) else n
-        hv += (t_next - t) * (WIDTH_CAP - wt)
+        hv += (t_next - t) * (n - wt)
     return hv
 
 
 def score(points: list[tuple[int, int]], n: int) -> int:
-    """Score në konventën e pygmo-s (minimizim): score = −HV. Sa më negativ, aq më mirë.
-    Pika e referencës (n, 501) është zgjedhja jonë, sepse ESA nuk e publikon."""
+    """Score-i zyrtar i ESA-s (combine_scores): −HV me pikë reference (n, n). Sa më negativ, aq më mirë."""
     return -hypervolume(points, n)
 
 
@@ -147,7 +155,7 @@ def pareto_filter(points):
     """Pikat jo-dominuese, të renditura sipas t rritës (gjerësia zbret)."""
     best = {}
     for t, wt in points:
-        if wt < WIDTH_CAP and (wt not in best or t < best[wt]):
+        if wt not in best or t < best[wt]:
             best[wt] = t
     pts = sorted((t, wt) for wt, t in best.items())
     out, min_w = [], None
@@ -169,10 +177,10 @@ def select_best_subset(points, n: int, k: int = MAX_POINTS):
     best = [[NEG] * m for _ in range(k + 1)]
     choice = [[-1] * m for _ in range(k + 1)]
     for i in range(m):
-        best[1][i] = (n - pts[i][0]) * (WIDTH_CAP - pts[i][1])
+        best[1][i] = (n - pts[i][0]) * (n - pts[i][1])
     for c in range(2, k + 1):
         for i in range(m - c, -1, -1):
-            ti, hi = pts[i][0], WIDTH_CAP - pts[i][1]
+            ti, hi = pts[i][0], n - pts[i][1]
             b, bj = NEG, -1
             for j in range(i + 1, m - c + 2):
                 if best[c - 1][j] < 0:
