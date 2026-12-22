@@ -116,27 +116,27 @@ Të gjitha tabelat janë te [results/results.md](results/results.md) dhe gjenero
 
 | Search Depth | Algorithm | Nodes Explored | Execution Time (ms) | Best Move |
 |:---:|:---|---:|---:|:---:|
-| **1** | MiniMax | 9 | 1.5 | Qxd5 |
-| **1** | Alpha-Beta | 9 | 1.4 | Qxd5 |
-| **2** | MiniMax | 214 | 33.4 | Qxd5 |
-| **2** | Alpha-Beta | 25 | 1.7 | Qxd5 |
-| **3** | MiniMax | 4,547 | 544.5 | Qxd5 |
-| **3** | Alpha-Beta | 140 | 11.8 | Qxd5 |
-| **4** | MiniMax | 109,986 | 13,054.6 | Qxd5 |
-| **4** | Alpha-Beta | 524 | 43.7 | Qxd5 |
+| **1** | MiniMax | 9 | 0.5 | Qxd5 |
+| **1** | Alpha-Beta | 9 | 0.5 | Qxd5 |
+| **2** | MiniMax | 214 | 12.8 | Qxd5 |
+| **2** | Alpha-Beta | 25 | 1.1 | Qxd5 |
+| **3** | MiniMax | 4,547 | 271.1 | Qxd5 |
+| **3** | Alpha-Beta | 140 | 6.1 | Qxd5 |
+| **4** | MiniMax | 109,986 | 6,435.6 | Qxd5 |
+| **4** | Alpha-Beta | 524 | 21.7 | Qxd5 |
 
 ### Black to Move
 
 | Search Depth | Algorithm | Nodes Explored | Execution Time (ms) | Best Move |
 |:---:|:---|---:|---:|:---:|
-| **1** | MiniMax | 29 | 4.6 | Qxf3+ |
-| **1** | Alpha-Beta | 29 | 4.8 | Qxf3+ |
-| **2** | MiniMax | 508 | 87.6 | Qxd4 |
-| **2** | Alpha-Beta | 85 | 10.4 | Qxd4 |
-| **3** | MiniMax | 12,720 | 1,773.8 | Qxd4 |
-| **3** | Alpha-Beta | 646 | 91.4 | Qxd4 |
-| **4** | MiniMax | 289,748 | 36,563.0 | Qxd4 |
-| **4** | Alpha-Beta | 3,370 | 429.7 | Qxd4 |
+| **1** | MiniMax | 29 | 1.8 | Qxf3+ |
+| **1** | Alpha-Beta | 29 | 1.7 | Qxf3+ |
+| **2** | MiniMax | 508 | 31.3 | Qxd4 |
+| **2** | Alpha-Beta | 85 | 4.5 | Qxd4 |
+| **3** | MiniMax | 12,720 | 770.3 | Qxd4 |
+| **3** | Alpha-Beta | 646 | 35.2 | Qxd4 |
+| **4** | MiniMax | 289,748 | 17,363.5 | Qxd4 |
+| **4** | Alpha-Beta | 3,370 | 158.8 | Qxd4 |
 
 ### Evaluation Score dhe Principal Variation
 
@@ -158,10 +158,10 @@ Për thellësitë 1–4 janë identike te të dy algoritmet. Thellësitë 5 dhe 
 
 | Depth | White: nyje të kursyera | White: kohë MM / AB | Black: nyje të kursyera | Black: kohë MM / AB |
 |:---:|---:|---:|---:|---:|
-| 1 | 0.0% | 1.1× | 0.0% | 1.0× |
-| 2 | 88.3% | 19.3× | 83.3% | 8.5× |
-| 3 | 96.9% | 46.2× | 94.9% | 19.4× |
-| 4 | 99.5% | 298.6× | 98.8% | 85.1× |
+| 1 | 0.0% | 1.0× | 0.0% | 1.1× |
+| 2 | 88.3% | 11.1× | 83.3% | 7.0× |
+| 3 | 96.9% | 44.3× | 94.9% | 21.9× |
+| 4 | 99.5% | 296.1× | 98.8% | 109.4× |
 
 * **Thellësia 1:** s'ka kursim, sepse çdo lëvizje e rrënjës duhet vlerësuar një herë.
 * **Ndikimi i thellësisë:** me çdo ply shtesë, nyjet e MiniMax-it shumëzohen mesatarisht me ≈ 22 (Black) dhe
