@@ -11,6 +11,7 @@ Materiali dhe kërkesat zyrtare të lëndës:
 |---|---|---|
 | Detyra 1 | Uninformed Search Techniques | [detyra1/README.md](detyra1/README.md) |
 | Detyra 2 | Informed Search (A*), SAT, CSP, Metaheuristika | [detyra2/README.md](detyra2/README.md) |
+| Detyra 3 | Teoria e lojërave: MiniMax dhe Alpha-Beta Pruning në shah | [detyra3/README.md](detyra3/README.md) |
 
 ### Detyra 1 – përmbajtja
 
@@ -38,10 +39,11 @@ domain), objective function, landscape, algoritmin dhe rezultatet e matura.
 - Python 3.10 ose më i ri
 - Detyra 1: nuk përdoren external libraries
 - Detyra 2: `pip install -r detyra2/requirements.txt` (python-sat, ortools, matplotlib)
+- Detyra 3: `pip install -r detyra3/requirements.txt` (chess, matplotlib)
 
 ## Ekzekutimi
 
-Të gjitha komandat ekzekutohen nga root-i i repository-t:
+Komandat e mëposhtme (Detyra 1) ekzekutohen nga root-i i repository-t:
 
 ```bash
 # Social Golfers: sa javë maksimumi për 32 lojtarë në 8 grupe me 4
@@ -57,7 +59,13 @@ python -m detyra1.latin_square.latin_square 5
 python -m unittest discover -s detyra1/tests -v
 ```
 
-Komandat e tjera dhe opsionet (`--time-limit`, `--mrv`, `--dfs`) janë te
+Detyra 3 ekzekutohet nga folderi i vet:
+
+```bash
+cd detyra3 && python solve.py
+```
+
+Komandat e tjera të Detyrës 1 dhe opsionet (`--time-limit`, `--mrv`, `--dfs`) janë te
 [detyra1/README.md](detyra1/README.md).
 
 ## Struktura
@@ -74,11 +82,20 @@ Komandat e tjera dhe opsionet (`--time-limit`, `--mrv`, `--dfs`) janë te
 |   |-- search_trees/
 |   |   `-- images/
 |   `-- tests/
-`-- detyra2/
+|-- detyra2/
+|   |-- README.md
+|   |-- requirements.txt
+|   |-- 01_blocked_nqueens_astar/
+|   |-- 02_sat_wedding_seating/
+|   |-- 03_killer_sudoku_csp/
+|   `-- 04_torso_decomposition_local_search/
+`-- detyra3/
     |-- README.md
     |-- requirements.txt
-    |-- 01_blocked_nqueens_astar/
-    |-- 02_sat_wedding_seating/
-    |-- 03_killer_sudoku_csp/
-    `-- 04_torso_decomposition_local_search/
+    |-- evaluation.py
+    |-- search.py
+    |-- solve.py
+    |-- run_experiments.py
+    |-- test_chess.py
+    `-- results/
 ```
