@@ -39,7 +39,7 @@ Materiali dhe kërkesat zyrtare të lëndës:
 | Evaluation Function | Materiali, pozicioni i figurave, siguria e mbretit, avantazhi pozicional | [evaluation.py](detyra3/evaluation.py) |
 | Krahasimi i performancës | Nyjet dhe koha: MiniMax në thellësitë 1–4, Alpha-Beta në 1–6 | [results.md](detyra3/results/results.md) |
 
-Për çdo problem dokumentimi përmban modelin, reprezentimin (variablat,
+Për Detyrat 1 dhe 2, dokumentimi i çdo problemi përmban modelin, reprezentimin (variablat,
 domain), objective function, landscape, algoritmin dhe rezultatet e matura.
 
 ## Kërkesat
