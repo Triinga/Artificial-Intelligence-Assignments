@@ -29,7 +29,15 @@ Materiali dhe kërkesat zyrtare të lëndës:
 | Blocked N-Queens | A* me heuristikat h1–h4 (h4 admissible, e propozuar) | [01_blocked_nqueens_astar](detyra2/01_blocked_nqueens_astar/README.md) |
 | Ulja e 100 mysafirëve | Formulë SAT (PySAT) | [02_sat_wedding_seating](detyra2/02_sat_wedding_seating/README.md) |
 | Killer Sudoku | CSP (solver nga zero + OR-Tools CP-SAT) | [03_killer_sudoku_csp](detyra2/03_killer_sudoku_csp/README.md) |
-| Torso Decompositions (ESA SpOC-3) | Simulated Annealing + Iterated Local Search (Kaggle) | [04_torso_decomposition_local_search](detyra2/04_torso_decomposition_local_search/README.md) |
+| Torso Decompositions (ESA SpOC-3) | Hill Climbing, Simulated Annealing, Iterated Local Search, Algoritëm Gjenetik (Kaggle) | [04_torso_decomposition_local_search](detyra2/04_torso_decomposition_local_search/README.md) |
+
+### Detyra 3 – përmbajtja
+
+| Pjesa | Përshkrimi | Dokumentimi |
+|---|---|---|
+| MiniMax dhe Alpha-Beta | Kërkimi i lëvizjes optimale për të dy lojtarët | [search.py](detyra3/search.py) |
+| Evaluation Function | Materiali, pozicioni i figurave, siguria e mbretit, avantazhi pozicional | [evaluation.py](detyra3/evaluation.py) |
+| Krahasimi i performancës | Nyjet dhe koha: MiniMax në thellësitë 1–4, Alpha-Beta në 1–6 | [results.md](detyra3/results/results.md) |
 
 Për çdo problem dokumentimi përmban modelin, reprezentimin (variablat,
 domain), objective function, landscape, algoritmin dhe rezultatet e matura.
